@@ -14,6 +14,11 @@ const {
 } = require("../src/main/clipboard-engine.js");
 const { LicenseManager } = require("../src/main/license-manager.js");
 const { AppUpdater, compareVersions, isTrustedUpdateUrl } = require("../src/main/updater.js");
+const {
+  parseWindowsPrintersJson,
+  parseMacLpstat,
+  mapWindowsPrinterStatus,
+} = require("../src/main/printer-engine.js");
 
 const TEST_BASE_DIR = path.join(os.tmpdir(), `printhub-companion-test-${Date.now()}`);
 
@@ -190,6 +195,108 @@ describe("Print Hub Floating Clipboard Companion — Core Engine & Storage", () 
     assert.equal(isTrustedUpdateUrl("https://printhub.example/api/companion/release"), true);
     assert.equal(isTrustedUpdateUrl("http://localhost:8080/api/companion/release"), true);
     assert.equal(isTrustedUpdateUrl("http://evil-update.example/setup.exe"), false);
+  });
+
+  test("AppUpdater interrupted update recovery marker lifecycle", () => {
+    const stateDir = path.join(TEST_BASE_DIR, "updater-state");
+    const updater = new AppUpdater({
+      currentVersion: "1.0.0",
+      tempDir: stateDir,
+      stateDir,
+    });
+    updater.lastRelease = { latestVersion: "1.1.0" };
+    updater.writeRecoveryMarker("C:\\Temp\\PrintHub-Setup-1.1.0.exe");
+
+    // Same older version restarted -> interrupted update detected
+    const rec = updater.checkRecoveryState();
+    assert.equal(rec.recovered, true);
+    assert.equal(rec.failedTargetVersion, "1.1.0");
+
+    // Upgraded version clears pending marker cleanly
+    const upgraded = new AppUpdater({
+      currentVersion: "1.1.0",
+      tempDir: stateDir,
+      stateDir,
+    });
+    const postUpgrade = upgraded.checkRecoveryState();
+    assert.equal(postUpgrade.recovered, false);
+    assert.equal(postUpgrade.updatedTo, "1.1.0");
+    assert.equal(fs.existsSync(path.join(stateDir, "pending-update.json")), false);
+
+    // clearRecoveryMarker removes lingering marker
+    updater.writeRecoveryMarker("C:\\Temp\\Setup.exe");
+    updater.clearRecoveryMarker();
+    assert.equal(updater.checkRecoveryState(), null);
+  });
+
+  test("PrinterEngine Windows JSON & macOS lpstat parsing and status mapping", () => {
+    assert.deepEqual(mapWindowsPrinterStatus(3, false, 0), {
+      status: "idle",
+      statusLabel: "Connected · Ready",
+      connected: true,
+    });
+    assert.deepEqual(mapWindowsPrinterStatus(4, false, 0), {
+      status: "printing",
+      statusLabel: "Printing",
+      connected: true,
+    });
+    assert.deepEqual(mapWindowsPrinterStatus(3, true, 0), {
+      status: "offline",
+      statusLabel: "Disconnected / Offline",
+      connected: false,
+    });
+    assert.deepEqual(mapWindowsPrinterStatus(7, false, 0), {
+      status: "offline",
+      statusLabel: "Offline",
+      connected: false,
+    });
+
+    const winRaw = JSON.stringify([
+      {
+        Name: "Canon G3010 Series",
+        DriverName: "Canon Inkjet",
+        PortName: "USB001",
+        Default: true,
+        WorkOffline: false,
+        PrinterStatus: 3,
+        DetectedErrorState: 0,
+        Color: true,
+        Duplex: true,
+      },
+      {
+        Name: "HP LaserJet 1020",
+        DriverName: "HP LaserJet",
+        PortName: "USB002",
+        Default: false,
+        WorkOffline: true,
+        PrinterStatus: 3,
+        DetectedErrorState: 0,
+        Color: false,
+        Duplex: false,
+      },
+    ]);
+    const parsedWin = parseWindowsPrintersJson(winRaw);
+    assert.equal(parsedWin.length, 2);
+    assert.equal(parsedWin[0].name, "Canon G3010 Series");
+    assert.equal(parsedWin[0].isDefault, true);
+    assert.equal(parsedWin[0].connected, true);
+    assert.equal(parsedWin[0].capabilities.color, true);
+    assert.equal(parsedWin[0].capabilities.duplex, true);
+    assert.equal(parsedWin[1].connected, false);
+    assert.equal(parsedWin[1].capabilities.color, false);
+
+    const macOut = [
+      "printer Epson_L3150 is idle.  enabled since Mon Dec 01",
+      "printer Brother_HL is disabled since Tue Nov 25",
+      "system default destination: Epson_L3150",
+    ].join("\n");
+    const parsedMac = parseMacLpstat(macOut);
+    assert.equal(parsedMac.length, 2);
+    assert.equal(parsedMac[0].name, "Epson_L3150");
+    assert.equal(parsedMac[0].isDefault, true);
+    assert.equal(parsedMac[0].connected, true);
+    assert.equal(parsedMac[1].name, "Brother_HL");
+    assert.equal(parsedMac[1].connected, false);
   });
 });
 

@@ -52,10 +52,46 @@ export const ACCESS_TOKEN_TTL_SEC = 15 * 60; // 15 minutes
 export const REFRESH_TOKEN_TTL_SEC = 30 * 24 * 60 * 60; // 30 days
 export const OFFLINE_GRACE_PERIOD_SEC = 24 * 60 * 60; // 24 hours
 
+export type PrinterColorConfig = "color" | "bw" | "both";
+
+export interface DetectedPrinterRecord {
+  id: string;
+  name: string;
+  model: string;
+  portName?: string;
+  isDefault: boolean;
+  connected: boolean;
+  status: "idle" | "printing" | "offline" | "error";
+  statusLabel: string;
+  supportsColor: boolean;
+  capabilities?: { color: boolean | null; duplex: boolean | null };
+  detectedAt: string;
+}
+
+export interface SavedPrinterRecord {
+  id: string;
+  name: string;
+  model: string;
+  colorConfig: PrinterColorConfig;
+  isDefault: boolean;
+  role: string;
+  connected: boolean;
+  status: "idle" | "printing" | "offline" | "error";
+  supportsColor: boolean;
+  updatedAt: string;
+}
+
+export interface UserPrintersState {
+  detected: DetectedPrinterRecord[];
+  saved: SavedPrinterRecord[];
+  updatedAt: string;
+}
+
 interface LicenseStoreState {
   signingSecret: string;
   memberships: Record<string, CompanionMembershipRecord>;
   devices: CompanionDeviceRecord[];
+  printersByUser: Record<string, UserPrintersState>;
 }
 
 const DEFAULT_MEMBERSHIPS: Record<string, CompanionMembershipRecord> = {
@@ -147,6 +183,7 @@ async function loadStore(): Promise<LicenseStoreState> {
           process.env.COMPANION_SIGNING_SECRET || parsed.signingSecret || generateRandomHex(32),
         memberships: { ...DEFAULT_MEMBERSHIPS, ...parsed.memberships },
         devices: Array.isArray(parsed.devices) ? parsed.devices : [],
+        printersByUser: parsed.printersByUser && typeof parsed.printersByUser === "object" ? parsed.printersByUser : {},
       };
       return memoryStore;
     } catch {
@@ -158,6 +195,7 @@ async function loadStore(): Promise<LicenseStoreState> {
     signingSecret: process.env.COMPANION_SIGNING_SECRET || generateRandomHex(32),
     memberships: { ...DEFAULT_MEMBERSHIPS },
     devices: [],
+    printersByUser: {},
   };
   await saveStore(memoryStore);
   return memoryStore;
@@ -526,4 +564,64 @@ export async function updateMembershipStatus(params: {
     membership: existing,
     entitlement: isMembershipEntitled(existing),
   };
+}
+
+export async function getUserPrinters(userId: string): Promise<UserPrintersState> {
+  const store = await loadStore();
+  return (
+    store.printersByUser[userId] || {
+      detected: [],
+      saved: [],
+      updatedAt: new Date().toISOString(),
+    }
+  );
+}
+
+export async function syncUserDetectedPrinters(
+  userId: string,
+  detected: DetectedPrinterRecord[],
+): Promise<UserPrintersState> {
+  const store = await loadStore();
+  const prev = store.printersByUser[userId] || { detected: [], saved: [], updatedAt: "" };
+  const now = new Date().toISOString();
+
+  // Keep saved printers' connection status updated from real Windows detection
+  const byName = new Map(detected.map((p) => [p.name.toLowerCase(), p]));
+  const updatedSaved = prev.saved.map((sp) => {
+    const match = byName.get(sp.name.toLowerCase());
+    if (!match) {
+      return { ...sp, connected: false, status: "offline" as const };
+    }
+    return {
+      ...sp,
+      connected: match.connected,
+      status: match.status,
+      supportsColor: match.supportsColor,
+    };
+  });
+
+  const next: UserPrintersState = {
+    detected,
+    saved: updatedSaved,
+    updatedAt: now,
+  };
+  store.printersByUser[userId] = next;
+  await saveStore(store);
+  return next;
+}
+
+export async function saveUserPrinters(
+  userId: string,
+  saved: SavedPrinterRecord[],
+): Promise<UserPrintersState> {
+  const store = await loadStore();
+  const prev = store.printersByUser[userId] || { detected: [], saved: [], updatedAt: "" };
+  const next: UserPrintersState = {
+    detected: prev.detected,
+    saved,
+    updatedAt: new Date().toISOString(),
+  };
+  store.printersByUser[userId] = next;
+  await saveStore(store);
+  return next;
 }

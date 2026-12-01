@@ -10,25 +10,54 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 
-<body class="edge-left theme-dark">
+<body class="edge-left orient-vertical theme-dark">
   <div id="companion-root" class="companion-root collapsed">
     <!-- HANDHELD DEVICE BODY -->
     <div id="device-shell" class="device-shell" aria-label="Print Hub Handheld Clipboard">
-      <!-- Top Bezel (Edge-Slide Reposition Handle) -->
-      <div id="bezel-grip" class="bezel-grip" title="Drag to slide along screen edge">
+      <!-- Top Bezel (Drag to move & snap to any screen edge) -->
+      <div id="bezel-grip" class="bezel-grip" title="Drag to move or snap to any screen edge">
         <span class="grip-pill"></span>
       </div>
 
       <div class="device-interior">
-        <!-- RECESSED VERTICAL DISPLAY -->
+        <!-- RUBBER SCROLL WHEEL CAPSULE (separated group for adaptive layout) -->
+        <div id="wheel-group" class="wheel-assembly" aria-label="Scroll wheel">
+          <button id="wheel-up" class="wheel-arrow" title="Scroll Backward" aria-label="Scroll Backward">
+            <svg viewBox="0 0 10 6" fill="currentColor">
+              <path d="M5 1L9 5H1L5 1z" />
+            </svg>
+          </button>
+
+          <div id="rubber-wheel" class="rubber-wheel" role="slider" aria-label="Rubber scroll wheel" tabindex="0">
+            <div id="wheel-grooves" class="wheel-grooves"></div>
+          </div>
+
+          <button id="wheel-down" class="wheel-arrow" title="Scroll Forward" aria-label="Scroll Forward">
+            <svg viewBox="0 0 10 6" fill="currentColor">
+              <path d="M5 5L1 1h8L5 5z" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- RECESSED DISPLAY -->
         <div id="device-screen" class="device-screen">
           <!-- Compact Header -->
           <header class="screen-header">
             <div class="screen-title-wrap">
               <span id="status-dot" class="status-dot" title="Monitoring status"></span>
-              <span id="screen-title" class="screen-title">Copy</span>
+              <span id="screen-title" class="screen-title">Saved Text</span>
             </div>
             <div class="screen-header-actions">
+              <button id="btn-size-minus" class="mini-icon-btn" title="Decrease Size (-)" aria-label="Decrease size">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M3.5 8h9" />
+                </svg>
+              </button>
+              <button id="btn-size-plus" class="mini-icon-btn" title="Increase Size (+)" aria-label="Increase size">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M8 3.5v9M3.5 8h9" />
+                </svg>
+              </button>
               <button id="btn-search-toggle" class="mini-icon-btn" title="Search" aria-label="Search">
                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
                   <circle cx="7" cy="7" r="4.2" />
@@ -38,6 +67,11 @@
               <button id="btn-add-item" class="mini-icon-btn accent" title="Add manually" aria-label="Add item">
                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
                   <path d="M8 3.2v9.6M3.2 8h9.6" />
+                </svg>
+              </button>
+              <button id="btn-close-settings" class="mini-icon-btn hidden" title="Close Settings" aria-label="Close Settings">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                  <path d="M4 4l8 8M12 4l-8 8" />
                 </svg>
               </button>
             </div>
@@ -51,7 +85,7 @@
           <!-- Toast Banner -->
           <div id="toast-banner" class="toast-banner hidden"></div>
 
-          <!-- AUTH / MEMBERSHIP GATE (Inside Device Screen) -->
+          <!-- AUTH / MEMBERSHIP GATE -->
           <section id="auth-view" class="screen-pane hidden">
             <div class="gate-box">
               <img src="../../assets/companion-logo.svg" alt="Print Hub Companion" class="gate-logo" />
@@ -76,7 +110,7 @@
             </div>
           </section>
 
-          <!-- PRIVACY CONSENT GATE (Inside Device Screen) -->
+          <!-- PRIVACY CONSENT GATE -->
           <section id="consent-view" class="screen-pane hidden">
             <div class="gate-box">
               <img src="../../assets/companion-logo.svg" alt="Print Hub" class="gate-logo" />
@@ -93,7 +127,7 @@
             </div>
           </section>
 
-          <!-- MAIN CONTENT VIEW (Copy / Images / Files / Pinned) -->
+          <!-- MAIN CONTENT VIEW -->
           <section id="content-view" class="screen-pane hidden">
             <div id="scroll-ind-up" class="scroll-ind up disabled" aria-hidden="true">
               <svg viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
@@ -112,7 +146,7 @@
             </div>
           </section>
 
-          <!-- MANUAL ADD TEXT EDITOR (Inside Device Screen) -->
+          <!-- MANUAL ADD TEXT EDITOR -->
           <section id="add-text-view" class="screen-pane hidden">
             <div class="sub-pane-header">
               <button id="btn-cancel-add-text" class="mini-back-btn" title="Back">←</button>
@@ -126,7 +160,7 @@
             </div>
           </section>
 
-          <!-- ITEM PREVIEW VIEW (Inside Device Screen) -->
+          <!-- ITEM PREVIEW VIEW -->
           <section id="preview-view" class="screen-pane hidden">
             <div class="sub-pane-header">
               <button id="btn-close-preview" class="mini-back-btn" title="Back">←</button>
@@ -136,7 +170,7 @@
             <div id="preview-actions" class="preview-actions"></div>
           </section>
 
-          <!-- SETTINGS CONTROL CENTER (Inside Device Screen) -->
+          <!-- EXPANDED 2X SETTINGS CONTROL CENTER -->
           <section id="settings-view" class="screen-pane hidden">
             <div id="settings-scroll" class="settings-scroll" tabindex="0"></div>
           </section>
@@ -147,68 +181,48 @@
           </div>
         </div>
 
-        <!-- RIGHT-SIDE PHYSICAL CONTROL STRIP -->
-        <aside class="control-strip" aria-label="Device controls">
-          <div class="strip-buttons">
-            <button class="phys-btn" data-section="settings" title="Settings" aria-label="Settings">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                stroke-linejoin="round">
-                <circle cx="8" cy="8" r="2.2" />
-                <path
-                  d="M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1" />
-              </svg>
-            </button>
+        <!-- ACTION CONTROLS STRIP (Settings Gear, Copy, Images/Files, Pinned) -->
+        <aside id="actions-group" class="strip-buttons" aria-label="Device navigation">
+          <button class="phys-btn" data-section="settings" title="Settings" aria-label="Settings">
+            <!-- Proper Multi-Tooth Settings Gear Icon -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
 
-              <button class="phys-btn active" data-section="copy" title="Copy (Saved Text)" aria-label="Copy">
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                  stroke-linejoin="round">
-                  <rect x="4" y="3" width="8" height="10" rx="1.6" />
-                  <path d="M6 6h4M6 8.5h4M6 11h2.5" />
-                </svg>
-              </button>
+          <button class="phys-btn active" data-section="copy" title="Copy (Saved Text)" aria-label="Copy">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+              stroke-linejoin="round">
+              <rect x="4" y="3" width="8" height="10" rx="1.6" />
+              <path d="M6 6h4M6 8.5h4M6 11h2.5" />
+            </svg>
+          </button>
 
-                <button class="phys-btn" data-section="images" title="Saved Images / Files"
-                  aria-label="Images and Files">
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <rect x="2.2" y="3" width="11.6" height="10" rx="2" />
-                    <circle cx="5.6" cy="6.2" r="1" />
-                    <path d="M2.8 11.2l3-2.8 2.4 2.2 2.2-2 3 2.6" />
-                  </svg>
-                </button>
+          <button class="phys-btn" data-section="images" title="Saved Images / Files" aria-label="Images and Files">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+              stroke-linejoin="round">
+              <rect x="2.2" y="3" width="11.6" height="10" rx="2" />
+              <circle cx="5.6" cy="6.2" r="1" />
+              <path d="M2.8 11.2l3-2.8 2.4 2.2 2.2-2 3 2.6" />
+            </svg>
+          </button>
 
-                <button class="phys-btn" data-section="pinned" title="Pinned" aria-label="Pinned">
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <path
-                      d="M9.8 2.4l3.8 3.8-1.4 1.4-1-.4-2.4 2.4.4 2-1.2 1.2-2.2-2.2-2.6 2.6-.6-.6 2.6-2.6-2.2-2.2 1.2-1.2 2 .4 2.4-2.4-.4-1 1.4-1.4z" />
-                  </svg>
-                </button>
-          </div>
-
-          <!-- TACTILE RUBBER SCROLL WHEEL CAPSULE -->
-          <div class="wheel-assembly" aria-label="Scroll wheel">
-            <button id="wheel-up" class="wheel-arrow" title="Scroll Up" aria-label="Scroll Up">
-                <svg viewBox="0 0 10 6" fill="currentColor">
-                  <path d="M5 1L9 5H1L5 1z" />
-                </svg>
-            </button>
-
-            <div id="rubber-wheel" class="rubber-wheel" role="slider" aria-label="Rubber scroll wheel" tabindex="0">
-              <div id="wheel-grooves" class="wheel-grooves"></div>
-            </div>
-
-            <button id="wheel-down" class="wheel-arrow" title="Scroll Down" aria-label="Scroll Down">
-                <svg viewBox="0 0 10 6" fill="currentColor">
-                  <path d="M5 5L1 1h8L5 5z" />
-                </svg>
-            </button>
-          </div>
+          <button class="phys-btn" data-section="pinned" title="Pinned" aria-label="Pinned">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path
+                d="M9.8 2.4l3.8 3.8-1.4 1.4-1-.4-2.4 2.4.4 2-1.2 1.2-2.2-2.2-2.6 2.6-.6-.6 2.6-2.6-2.2-2.2 1.2-1.2 2 .4 2.4-2.4-.4-1 1.4-1.4z" />
+            </svg>
+          </button>
         </aside>
       </div>
+
+      <!-- MANUAL CORNER RESIZE HANDLE -->
+      <div id="resize-grip" class="resize-grip" title="Drag to resize" aria-label="Resize Floating Clipboard"></div>
     </div>
 
-    <!-- SMALL BLACK ARROW HANDLE TAB -->
+    <!-- SMALL PILL ARROW HANDLE TAB -->
     <button id="edge-handle" class="edge-handle" title="Open Print Hub Clipboard (Ctrl+Shift+V)"
       aria-label="Toggle Companion">
       <svg id="handle-chevron" class="handle-chevron" viewBox="0 0 12 16" fill="none" stroke="currentColor"

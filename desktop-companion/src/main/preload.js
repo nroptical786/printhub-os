@@ -1,13 +1,19 @@
 const { contextBridge, ipcRenderer, webUtils } = require("electron");
 
 contextBridge.exposeInMainWorld("companionAPI", {
-  // Window controls
-  setExpanded: (expanded) => ipcRenderer.invoke("window:set-expanded", expanded),
+  // Window controls, docking, presets & resizing
+  setExpanded: (expanded, settingsMode = false) =>
+    ipcRenderer.invoke("window:set-expanded", expanded, settingsMode),
+  setSettingsMode: (settingsMode) => ipcRenderer.invoke("window:set-settings-mode", settingsMode),
   setEdge: (edge) => ipcRenderer.invoke("window:set-edge", edge),
+  setSizePreset: (preset) => ipcRenderer.invoke("window:set-size-preset", preset),
+  resizeCustom: (size) => ipcRenderer.invoke("window:resize-custom", size),
+  stepSize: (delta) => ipcRenderer.invoke("window:step-size", delta),
   minimize: () => ipcRenderer.invoke("window:minimize"),
   hide: () => ipcRenderer.invoke("window:hide"),
   setAlwaysOnTop: (pinned) => ipcRenderer.invoke("window:set-always-on-top", pinned),
   moveBy: (dx, dy) => ipcRenderer.invoke("window:move-by", dx, dy),
+  snapToNearestEdge: () => ipcRenderer.invoke("window:snap-to-nearest-edge"),
   onExpandedSync: (cb) => {
     const handler = (_e, expanded) => cb(expanded);
     ipcRenderer.on("window:expanded-sync", handler);
@@ -33,6 +39,9 @@ contextBridge.exposeInMainWorld("companionAPI", {
     ipcRenderer.on("license:changed", handler);
     return () => ipcRenderer.removeListener("license:changed", handler);
   },
+
+  // Printers
+  listPrinters: () => ipcRenderer.invoke("printers:list"),
 
   // Consent, Monitoring & Settings
   getSettings: () => ipcRenderer.invoke("settings:get"),
@@ -70,10 +79,17 @@ contextBridge.exposeInMainWorld("companionAPI", {
   checkForUpdates: () => ipcRenderer.invoke("updater:check"),
   downloadUpdate: () => ipcRenderer.invoke("updater:download"),
   installAndRestart: () => ipcRenderer.invoke("updater:install-and-restart"),
+  getUpdateRecoveryState: () => ipcRenderer.invoke("updater:recovery-state"),
+  clearUpdateRecovery: () => ipcRenderer.invoke("updater:clear-recovery"),
   onUpdateProgress: (cb) => {
     const handler = (_e, prog) => cb(prog);
     ipcRenderer.on("updater:progress", handler);
     return () => ipcRenderer.removeListener("updater:progress", handler);
+  },
+  onUpdateAvailable: (cb) => {
+    const handler = (_e, info) => cb(info);
+    ipcRenderer.on("updater:available", handler);
+    return () => ipcRenderer.removeListener("updater:available", handler);
   },
 
   onItemCaptured: (cb) => {

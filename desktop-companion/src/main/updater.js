@@ -29,16 +29,65 @@ function isTrustedUpdateUrl(urlStr) {
 }
 
 class AppUpdater {
-  constructor({ currentVersion, tempDir, onProgress }) {
+  constructor({ currentVersion, tempDir, stateDir, onProgress }) {
     this.currentVersion = currentVersion || "1.0.0";
     this.tempDir = tempDir;
+    this.stateDir = stateDir || tempDir;
+    this.recoveryFile = path.join(this.stateDir, "pending-update.json");
     this.onProgress = onProgress;
     this.lastRelease = null;
     this.downloadedInstallerPath = null;
   }
 
+  checkRecoveryState() {
+    if (!fs.existsSync(this.recoveryFile)) return null;
+    try {
+      const data = JSON.parse(fs.readFileSync(this.recoveryFile, "utf8"));
+      if (data.targetVersion && compareVersions(this.currentVersion, data.targetVersion) >= 0) {
+        fs.unlinkSync(this.recoveryFile);
+        return { recovered: false, updatedTo: this.currentVersion };
+      }
+      return {
+        recovered: true,
+        previousVersion: data.fromVersion,
+        failedTargetVersion: data.targetVersion,
+        installerPath: data.installerPath,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  clearRecoveryMarker() {
+    if (fs.existsSync(this.recoveryFile)) {
+      try {
+        fs.unlinkSync(this.recoveryFile);
+      } catch {
+        // Ignore
+      }
+    }
+  }
+
+  writeRecoveryMarker(installerPath) {
+    try {
+      fs.mkdirSync(this.stateDir, { recursive: true });
+      fs.writeFileSync(
+        this.recoveryFile,
+        JSON.stringify({
+          fromVersion: this.currentVersion,
+          targetVersion: this.lastRelease?.latestVersion || null,
+          installerPath,
+          startedAt: new Date().toISOString(),
+        }),
+        "utf8",
+      );
+    } catch {
+      // Ignore marker failure
+    }
+  }
+
   async checkForUpdates(serverUrl) {
-    const baseUrl = String(serverUrl || "http://localhost:8080").replace(/\/$/, "");
+    const baseUrl = String(serverUrl || "https://os-main-blush.vercel.app").replace(/\/$/, "");
     const releaseUrl = `${baseUrl}/api/companion/release`;
     if (!isTrustedUpdateUrl(releaseUrl)) {
       return { ok: false, error: "Untrusted update server URL (HTTPS required)." };
@@ -59,11 +108,14 @@ class AppUpdater {
 
       const updateAvailable = compareVersions(data.latestVersion, this.currentVersion) > 0;
       const rawDownload = data.downloadUrl || `${baseUrl}${data.downloadPath || ""}`;
+      const compatible =
+        !data.minSupportedVersion || compareVersions(this.currentVersion, data.minSupportedVersion) >= 0;
 
       this.lastRelease = {
         currentVersion: this.currentVersion,
         latestVersion: data.latestVersion,
         minSupportedVersion: data.minSupportedVersion || this.currentVersion,
+        compatible,
         updateAvailable,
         downloadUrl: rawDownload,
         sha256: data.sha256 || null,

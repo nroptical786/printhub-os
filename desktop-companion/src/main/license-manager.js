@@ -138,6 +138,11 @@ class LicenseManager {
     }
   }
 
+  getAccessToken() {
+    const vault = this.loadVault();
+    return vault?.accessToken || null;
+  }
+
   clearVault() {
     if (fs.existsSync(this.vaultPath)) {
       try {

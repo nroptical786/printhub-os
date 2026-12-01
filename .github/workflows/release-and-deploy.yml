@@ -1,0 +1,108 @@
+name: Companion CI, Release & Website Deploy
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  companion-test-and-build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop-companion
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install companion dependencies
+        run: npm ci
+
+      - name: Run companion unit tests
+        run: npm test
+
+      - name: Build Windows companion executable
+        run: npm run pack:win
+
+      - name: Prepare versioned installer artifact & checksum
+        shell: pwsh
+        run: |
+          $pkg = Get-Content package.json | ConvertFrom-Json
+          $ver = $pkg.version
+          $installer = "dist\PrintHub-Companion-Setup-$ver.exe"
+          if (-not (Test-Path $installer)) {
+            throw "Expected installer not found at $installer"
+          }
+          $outDir = "dist\release"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+          $artifact = Join-Path $outDir "PrintHub-Companion-Setup-$ver.exe"
+          Copy-Item $installer $artifact -Force
+          $hash = (Get-FileHash $artifact -Algorithm SHA256).Hash.ToLowerInvariant()
+          "Print Hub Floating Clipboard Companion v$ver`n`nSHA-256: $hash" | Out-File -FilePath (Join-Path $outDir "release-notes.txt") -Encoding utf8
+          Write-Host "Prepared $artifact ($hash)"
+
+      - name: Upload companion artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: companion-windows
+          path: desktop-companion/dist/release/*
+
+  website-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: os-main
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install web dependencies
+        run: npm ci
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Deploy web app to Vercel (optional when secret configured)
+        if: ${{ github.ref == 'refs/heads/main' && secrets.VERCEL_TOKEN != '' }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: npx vercel --prod --yes --token="$VERCEL_TOKEN"
+
+  publish-github-release:
+    needs: [companion-test-and-build, website-build]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download companion artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: companion-windows
+          path: release-assets
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/PrintHub-Companion-Setup-*.exe
+          body_path: release-assets/release-notes.txt
+          draft: false
+          prerelease: false

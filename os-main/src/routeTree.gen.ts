@@ -53,6 +53,7 @@ import { Route as StaffToolsRouteImport } from './routes/staff/tools'
 import { Route as ApiCompanionDevicesRouteImport } from './routes/api/companion/devices'
 import { Route as ApiCompanionLoginRouteImport } from './routes/api/companion/login'
 import { Route as ApiCompanionMembershipRouteImport } from './routes/api/companion/membership'
+import { Route as ApiCompanionPrintersRouteImport } from './routes/api/companion/printers'
 import { Route as ApiCompanionRefreshRouteImport } from './routes/api/companion/refresh'
 import { Route as ApiCompanionReleaseRouteImport } from './routes/api/companion/release'
 import { Route as ApiCompanionRenameRouteImport } from './routes/api/companion/rename'
@@ -279,6 +280,11 @@ const ApiCompanionMembershipRoute = ApiCompanionMembershipRouteImport.update({
   path: '/api/companion/membership',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCompanionPrintersRoute = ApiCompanionPrintersRouteImport.update({
+  id: '/api/companion/printers',
+  path: '/api/companion/printers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiCompanionRefreshRoute = ApiCompanionRefreshRouteImport.update({
   id: '/api/companion/refresh',
   path: '/api/companion/refresh',
@@ -350,6 +356,7 @@ export interface FileRoutesByFullPath {
   '/api/companion/devices': typeof ApiCompanionDevicesRoute
   '/api/companion/login': typeof ApiCompanionLoginRoute
   '/api/companion/membership': typeof ApiCompanionMembershipRoute
+  '/api/companion/printers': typeof ApiCompanionPrintersRoute
   '/api/companion/refresh': typeof ApiCompanionRefreshRoute
   '/api/companion/release': typeof ApiCompanionReleaseRoute
   '/api/companion/rename': typeof ApiCompanionRenameRoute
@@ -398,6 +405,7 @@ export interface FileRoutesByTo {
   '/api/companion/devices': typeof ApiCompanionDevicesRoute
   '/api/companion/login': typeof ApiCompanionLoginRoute
   '/api/companion/membership': typeof ApiCompanionMembershipRoute
+  '/api/companion/printers': typeof ApiCompanionPrintersRoute
   '/api/companion/refresh': typeof ApiCompanionRefreshRoute
   '/api/companion/release': typeof ApiCompanionReleaseRoute
   '/api/companion/rename': typeof ApiCompanionRenameRoute
@@ -450,6 +458,7 @@ export interface FileRoutesById {
   '/api/companion/devices': typeof ApiCompanionDevicesRoute
   '/api/companion/login': typeof ApiCompanionLoginRoute
   '/api/companion/membership': typeof ApiCompanionMembershipRoute
+  '/api/companion/printers': typeof ApiCompanionPrintersRoute
   '/api/companion/refresh': typeof ApiCompanionRefreshRoute
   '/api/companion/release': typeof ApiCompanionReleaseRoute
   '/api/companion/rename': typeof ApiCompanionRenameRoute
@@ -503,6 +512,7 @@ export interface FileRouteTypes {
     | '/api/companion/devices'
     | '/api/companion/login'
     | '/api/companion/membership'
+    | '/api/companion/printers'
     | '/api/companion/refresh'
     | '/api/companion/release'
     | '/api/companion/rename'
@@ -551,6 +561,7 @@ export interface FileRouteTypes {
     | '/api/companion/devices'
     | '/api/companion/login'
     | '/api/companion/membership'
+    | '/api/companion/printers'
     | '/api/companion/refresh'
     | '/api/companion/release'
     | '/api/companion/rename'
@@ -602,6 +613,7 @@ export interface FileRouteTypes {
     | '/api/companion/devices'
     | '/api/companion/login'
     | '/api/companion/membership'
+    | '/api/companion/printers'
     | '/api/companion/refresh'
     | '/api/companion/release'
     | '/api/companion/rename'
@@ -627,6 +639,7 @@ export interface RootRouteChildren {
   ApiCompanionDevicesRoute: typeof ApiCompanionDevicesRoute
   ApiCompanionLoginRoute: typeof ApiCompanionLoginRoute
   ApiCompanionMembershipRoute: typeof ApiCompanionMembershipRoute
+  ApiCompanionPrintersRoute: typeof ApiCompanionPrintersRoute
   ApiCompanionRefreshRoute: typeof ApiCompanionRefreshRoute
   ApiCompanionReleaseRoute: typeof ApiCompanionReleaseRoute
   ApiCompanionRenameRoute: typeof ApiCompanionRenameRoute
@@ -944,6 +957,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCompanionMembershipRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/companion/printers': {
+      id: '/api/companion/printers'
+      path: '/api/companion/printers'
+      fullPath: '/api/companion/printers'
+      preLoaderRoute: typeof ApiCompanionPrintersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/companion/refresh': {
       id: '/api/companion/refresh'
       path: '/api/companion/refresh'
@@ -1080,6 +1100,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCompanionDevicesRoute: ApiCompanionDevicesRoute,
   ApiCompanionLoginRoute: ApiCompanionLoginRoute,
   ApiCompanionMembershipRoute: ApiCompanionMembershipRoute,
+  ApiCompanionPrintersRoute: ApiCompanionPrintersRoute,
   ApiCompanionRefreshRoute: ApiCompanionRefreshRoute,
   ApiCompanionReleaseRoute: ApiCompanionReleaseRoute,
   ApiCompanionRenameRoute: ApiCompanionRenameRoute,
