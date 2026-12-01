@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+    <rect width="100" height="100" rx="20" fill="#FFF" stroke="#E2E8F0" stroke-width="1.5"/>
+    <circle cx="50" cy="42" r="22" fill="#0F2557"/>
+    <circle cx="50" cy="42" r="16" fill="none" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="3 2"/>
+    <path d="M50 30v24M42 42h16" stroke="#FFF" stroke-width="2" stroke-linecap="round"/>
+    <text x="50" y="78" font-family="sans-serif" font-size="10" font-weight="900" text-anchor="middle" fill="#0F2557">UPSC</text>
+    <text x="50" y="89" font-family="sans-serif" font-size="5.5" font-weight="bold" text-anchor="middle" fill="#F59E0B">CIVIL SERVICES</text>
+  </svg>

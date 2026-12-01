@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="phc-shell" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E222B"/>
+      <stop offset="100%" stop-color="#0B0D12"/>
+    </linearGradient>
+    <linearGradient id="phc-accent" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2B4EE6"/>
+      <stop offset="100%" stop-color="#4C7DFF"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#phc-shell)"/>
+  <rect x="1.25" y="1.25" width="61.5" height="61.5" rx="14.75" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.5"/>
+  <!-- Handheld Memory Frame -->
+  <rect x="17.5" y="12.5" width="25" height="39" rx="6.5" fill="#131720" stroke="#FFFFFF" stroke-opacity="0.92" stroke-width="2.4"/>
+  <!-- Inner Memory Layers -->
+  <rect x="23" y="19.5" width="14" height="9" rx="2.4" fill="url(#phc-accent)"/>
+  <rect x="23" y="32" width="14" height="3" rx="1.5" fill="#FFFFFF" fill-opacity="0.86"/>
+  <rect x="23" y="38" width="9.5" height="3" rx="1.5" fill="#FFFFFF" fill-opacity="0.45"/>
+  <!-- Tactile Side Wheel Indicator -->
+  <rect x="46" y="31" width="3.2" height="12" rx="1.6" fill="#FFFFFF" fill-opacity="0.58"/>
+  <!-- Print Hub Active Dot -->
+  <circle cx="47.6" cy="21" r="2.3" fill="#4C7DFF"/>
+</svg>

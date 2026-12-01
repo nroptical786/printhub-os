@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+
+# Build & Framework Outputs
+dist/
+.output/
+.tanstack/
+.nitro/
+.vinxi/
+.vercel/
+.wrangler/
+
+# Environment & Secrets (never commit)
+.env
+.env.*
+!.env.example
+
+# Local Runtime Databases, Vaults & User Clipboard Storage
+*.sqlite
+*.sqlite.tmp
+*.vault
+.companion-license-store.json
+storage/
+
+# Large Installer Binaries (distributed via GitHub Releases)
+*.exe
+!desktop-companion/native/clipboard-watcher.exe
+*.dmg
+*.zip
+*.blockmap
+
+# Logs & OS Artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Local Scratch Files
+0.26.0
+akprint_en.html
+tgmf_page.html
+tool_*.html
+extract_akprint.cjs
+inspect_tools.cjs
+os-main/-w

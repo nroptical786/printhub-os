@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="shopos-grad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2b4ee6"/>
+      <stop offset="100%" stop-color="#4c7dff"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#shopos-grad)"/>
+  <path d="M21 22V15.5c0-.83.67-1.5 1.5-1.5h19c.83 0 1.5.67 1.5 1.5V22" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>
+  <rect x="13" y="22" width="38" height="18" rx="5.5" stroke="#ffffff" stroke-width="3.6"/>
+  <path d="M21 34h22v14.5c0 .83-.67 1.5-1.5 1.5h-19a1.5 1.5 0 0 1-1.5-1.5V34Z" fill="#ffffff" fill-opacity="0.96"/>
+  <circle cx="43.5" cy="28.5" r="2" fill="#ffffff"/>
+</svg>

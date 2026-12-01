@@ -1,0 +1,271 @@
+import { motion } from "motion/react";
+import { Minus, Plus } from "lucide-react";
+
+import { OptionGroup, StepShell } from "@/components/print/step-shell";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { calculatePrice, formatINR } from "@/lib/print/pricing";
+import { usePrintSession } from "@/lib/print/store";
+import type { PriceBreakdown } from "@/lib/print/pricing";
+
+export function PriceCard({
+  price,
+  compact = false,
+}: {
+  price: PriceBreakdown;
+  compact?: boolean;
+}) {
+  const rows = [
+    { label: "Printing", value: price.printing },
+    { label: "Paper", value: price.paper },
+    { label: "Extras", value: price.extras },
+    { label: "Duplex discount", value: -price.discount },
+    { label: "Subtotal", value: price.subtotal },
+    { label: "GST (18%)", value: price.gst },
+  ].filter((row) => row.value !== 0 || row.label === "Subtotal");
+
+  return (
+    <div className="surface-card p-5">
+      <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Live price</p>
+      {!compact && (
+        <dl className="mt-3 space-y-1.5">
+          {rows.map((row) => (
+            <div key={row.label} className="flex justify-between text-sm">
+              <dt className="text-muted-foreground">{row.label}</dt>
+              <dd className="font-semibold tabular-nums">{formatINR(row.value)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <div className="mt-4 flex items-end justify-between border-t border-border/60 pt-4">
+        <div>
+          <p className="text-xs font-semibold text-muted-foreground">
+            {price.totalPages} pages · {price.sheets} sheets
+          </p>
+          <p className="text-sm font-bold">Total payable</p>
+        </div>
+        <motion.p
+          key={price.total}
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ type: "spring", stiffness: 320, damping: 24 }}
+          className="text-3xl font-extrabold tabular-nums text-gradient"
+        >
+          {formatINR(price.total)}
+        </motion.p>
+      </div>
+    </div>
+  );
+}
+
+export function SettingsStep() {
+  const { files, settings, updateSettings, goTo } = usePrintSession();
+  const price = calculatePrice(files, settings);
+
+  return (
+    <StepShell
+      step="settings"
+      title="Print settings"
+      subtitle="Every change updates the price instantly"
+      onBack={() => goTo("editor")}
+      footer={
+        <div className="flex items-center gap-3 px-1">
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-semibold text-muted-foreground">Total</p>
+            <p className="truncate text-xl font-extrabold tabular-nums">{formatINR(price.total)}</p>
+          </div>
+          <Button variant="hero" size="xl" onClick={() => goTo("payment")}>
+            Continue to payment
+          </Button>
+        </div>
+      }
+    >
+      <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
+        <div className="space-y-4">
+          <div className="surface-card space-y-5 p-5">
+            <div>
+              <p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                Copies
+              </p>
+              <div className="flex items-center gap-4">
+                <Button
+                  variant="glass"
+                  size="icon"
+                  aria-label="Fewer copies"
+                  disabled={settings.copies <= 1}
+                  onClick={() => updateSettings({ copies: settings.copies - 1 })}
+                >
+                  <Minus />
+                </Button>
+                <span className="w-12 text-center text-2xl font-extrabold tabular-nums">
+                  {settings.copies}
+                </span>
+                <Button
+                  variant="glass"
+                  size="icon"
+                  aria-label="More copies"
+                  disabled={settings.copies >= 99}
+                  onClick={() => updateSettings({ copies: settings.copies + 1 })}
+                >
+                  <Plus />
+                </Button>
+              </div>
+            </div>
+
+            <OptionGroup
+              label="Paper size"
+              value={settings.paperSize}
+              columns={4}
+              onChange={(paperSize) => updateSettings({ paperSize })}
+              options={[
+                { value: "A4", label: "A4" },
+                { value: "A3", label: "A3" },
+                { value: "Letter", label: "Letter" },
+                { value: "Legal", label: "Legal" },
+              ]}
+            />
+
+            <OptionGroup
+              label="Orientation"
+              value={settings.orientation}
+              onChange={(orientation) => updateSettings({ orientation })}
+              options={[
+                { value: "portrait", label: "Portrait" },
+                { value: "landscape", label: "Landscape" },
+              ]}
+            />
+
+            <OptionGroup
+              label="Print mode"
+              value={settings.colorMode}
+              onChange={(colorMode) => updateSettings({ colorMode })}
+              options={[
+                { value: "bw", label: "Black & White", hint: "₹2 / page" },
+                { value: "color", label: "Color", hint: "₹8 / page" },
+              ]}
+            />
+
+            <OptionGroup
+              label="Sides"
+              value={settings.sides}
+              onChange={(sides) => updateSettings({ sides })}
+              options={[
+                { value: "single", label: "Single sided" },
+                { value: "double", label: "Double sided", hint: "10% off" },
+              ]}
+            />
+
+            <OptionGroup
+              label="Margins"
+              value={settings.margins}
+              columns={3}
+              onChange={(margins) => updateSettings({ margins })}
+              options={[
+                { value: "none", label: "None" },
+                { value: "normal", label: "Normal" },
+                { value: "wide", label: "Wide" },
+              ]}
+            />
+
+            <OptionGroup
+              label="Print quality"
+              value={settings.quality}
+              columns={3}
+              onChange={(quality) => updateSettings({ quality })}
+              options={[
+                { value: "draft", label: "Draft" },
+                { value: "standard", label: "Standard" },
+                { value: "high", label: "High" },
+              ]}
+            />
+
+            <OptionGroup
+              label="Pages per sheet"
+              value={settings.pagesPerSheet}
+              columns={3}
+              onChange={(pagesPerSheet) => updateSettings({ pagesPerSheet })}
+              options={[1, 2, 4, 6, 9, 16].map((n) => ({
+                value: n as 1 | 2 | 4 | 6 | 9 | 16,
+                label: String(n),
+              }))}
+            />
+
+            <div className="space-y-2">
+              {[
+                { key: "collate" as const, label: "Collate copies" },
+                { key: "reverse" as const, label: "Reverse order" },
+                { key: "coverPage" as const, label: "Add cover page (₹5)" },
+                { key: "bindingMargin" as const, label: "Binding margin (staple ready)" },
+              ].map((toggle) => (
+                <label
+                  key={toggle.key}
+                  className="glass flex items-center justify-between rounded-3xl px-4 py-3"
+                >
+                  <span className="text-sm font-semibold">{toggle.label}</span>
+                  <Switch
+                    checked={settings[toggle.key]}
+                    onCheckedChange={(checked) => updateSettings({ [toggle.key]: checked })}
+                  />
+                </label>
+              ))}
+            </div>
+
+            <div>
+              <label
+                htmlFor="print-notes"
+                className="mb-2 block text-xs font-bold uppercase tracking-wider text-muted-foreground"
+              >
+                Notes for the shop
+              </label>
+              <textarea
+                id="print-notes"
+                value={settings.notes}
+                maxLength={300}
+                rows={3}
+                onChange={(e) => updateSettings({ notes: e.target.value })}
+                placeholder="e.g. print pages 1-4 only, staple top-left"
+                className="w-full rounded-3xl border border-border bg-card/70 px-4 py-3 text-sm outline-none transition-all focus:border-primary focus:shadow-glow"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="lg:sticky lg:top-6 lg:self-start">
+          <div
+            className="surface-card mb-4 flex items-center justify-center p-6"
+            aria-label="Print preview"
+          >
+            <motion.div
+              layout
+              className="flex items-center justify-center rounded-lg bg-card shadow-float"
+              style={{
+                width: settings.orientation === "portrait" ? 150 : 210,
+                height: settings.orientation === "portrait" ? 210 : 150,
+                filter: settings.colorMode === "bw" ? "grayscale(1)" : "none",
+              }}
+            >
+              <div
+                className="grid h-full w-full gap-1 p-2"
+                style={gridStyle(settings.pagesPerSheet)}
+              >
+                {Array.from({ length: settings.pagesPerSheet }).map((_, i) => (
+                  <span key={i} className="rounded-sm bg-primary-soft" />
+                ))}
+              </div>
+            </motion.div>
+          </div>
+          <PriceCard price={price} />
+        </div>
+      </div>
+    </StepShell>
+  );
+}
+
+function gridStyle(pagesPerSheet: number) {
+  const columns = pagesPerSheet === 1 ? 1 : pagesPerSheet <= 4 ? 2 : pagesPerSheet <= 9 ? 3 : 4;
+  const rows = Math.ceil(pagesPerSheet / columns);
+  return {
+    gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+    gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
+  };
+}

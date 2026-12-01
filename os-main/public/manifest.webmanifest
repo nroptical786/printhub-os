@@ -1,0 +1,17 @@
+{
+  "name": "Shop OS — Smart Print Platform",
+  "short_name": "Shop OS",
+  "description": "Smart Print. Simple Workflow. Better Business.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8faff",
+  "theme_color": "#2b4ee6",
+  "icons": [
+    {
+      "src": "/logo-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

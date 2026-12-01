@@ -1,0 +1,76 @@
+{
+  "name": "printhub-floating-clipboard-companion",
+  "version": "1.0.0",
+  "description": "Print Hub Windows Desktop Companion — Floating Clipboard Manager (Copy, Images, Pinned) with local-first SQLite storage and server-authoritative licensing.",
+  "main": "src/main/index.js",
+  "author": "Print Hub / Shop OS",
+  "license": "PROPRIETARY",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/companion.test.mjs",
+    "build:native": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe /nologo /target:exe /out:native\\clipboard-watcher.exe native\\ClipboardWatcher.cs /r:System.Windows.Forms.dll /r:System.Drawing.dll",
+    "pack:win": "electron-builder --win nsis --x64"
+  },
+  "dependencies": {
+    "sql.js": "^1.12.0"
+  },
+  "devDependencies": {
+    "electron": "^35.1.2",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.printhub.companion.clipboard",
+    "productName": "Print Hub Companion",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "native/clipboard-watcher.exe",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "native/clipboard-watcher.exe",
+        "to": "native/clipboard-watcher.exe"
+      }
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "PrintHub-Companion-Setup-${version}.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico"
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "assets/icon.png",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["arm64", "x64"]
+        },
+        {
+          "target": "zip",
+          "arch": ["arm64", "x64"]
+        }
+      ],
+      "artifactName": "PrintHub-Companion-${version}-${arch}.${ext}"
+    }
+  }
+}

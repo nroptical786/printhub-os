@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+    <rect width="100" height="100" rx="20" fill="#FFF" stroke="#E2E8F0" stroke-width="1.5"/>
+    <g transform="translate(50, 42)">
+      <circle cx="0" cy="0" r="8" fill="#EA580C"/>
+      <path d="M0 -18v6M0 12v6M-18 0h6M12 0h6M-13 -13l4 4M9 9l4 4M-13 13l4 -4M9 -9l4 -4" stroke="#EA580C" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M-18 16c8-12 28-12 36 0M-14 20c6-8 22-8 28 0M-10 24c4-5 16-5 20 0" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <text x="50" y="78" font-family="sans-serif" font-size="10" font-weight="900" text-anchor="middle" fill="#DC2626" letter-spacing="0.5">AADHAAR</text>
+    <text x="50" y="90" font-family="sans-serif" font-size="6.5" font-weight="bold" text-anchor="middle" fill="#475569">UIDAI</text>
+  </svg>

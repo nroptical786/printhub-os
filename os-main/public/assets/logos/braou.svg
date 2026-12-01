@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+    <rect width="100" height="100" rx="20" fill="#FFF" stroke="#E2E8F0" stroke-width="1.5"/>
+    <circle cx="50" cy="42" r="22" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+    <circle cx="50" cy="34" r="6" fill="#1D4ED8"/>
+    <path d="M38 52c4-8 20-8 24 0" fill="none" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round"/>
+    <text x="50" y="78" font-family="sans-serif" font-size="9" font-weight="900" text-anchor="middle" fill="#1E3A8A">BRAOU</text>
+    <text x="50" y="89" font-family="sans-serif" font-size="5" font-weight="bold" text-anchor="middle" fill="#64748B">AMBEDKAR OPEN UNIV</text>
+  </svg>

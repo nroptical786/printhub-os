@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+    <rect width="100" height="100" rx="20" fill="#FFF" stroke="#E2E8F0" stroke-width="1.5"/>
+    <circle cx="50" cy="42" r="22" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+    <path d="M50 28v28M36 42h28" stroke="#DC2626" stroke-width="6" stroke-linecap="round"/>
+    <text x="50" y="78" font-family="sans-serif" font-size="9" font-weight="900" text-anchor="middle" fill="#991B1B">INC - NRTS</text>
+    <text x="50" y="89" font-family="sans-serif" font-size="5" font-weight="bold" text-anchor="middle" fill="#64748B">NURSING COUNCIL</text>
+  </svg>
