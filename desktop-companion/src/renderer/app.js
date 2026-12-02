@@ -1017,10 +1017,9 @@ function getActiveScrollEl() {
 function updateScrollIndicators() {
   const el = getActiveScrollEl();
   if (!el) return;
-  const horiz = isHorizontalMode() && el === itemsList;
-  const pos = horiz ? el.scrollLeft : el.scrollTop;
-  const view = horiz ? el.clientWidth : el.clientHeight;
-  const total = horiz ? el.scrollWidth : el.scrollHeight;
+  const pos = el.scrollTop;
+  const view = el.clientHeight;
+  const total = el.scrollHeight;
   const atStart = pos <= 2;
   const atEnd = pos + view >= total - 2;
   scrollIndUp.classList.toggle("disabled", atStart);
@@ -1032,11 +1031,7 @@ function updateScrollIndicators() {
 function scrollByDelta(delta) {
   const el = getActiveScrollEl();
   if (!el) return;
-  if (isHorizontalMode() && el === itemsList) {
-    el.scrollLeft += delta;
-  } else {
-    el.scrollTop += delta;
-  }
+  el.scrollTop += delta;
   state.wheelOffset = (state.wheelOffset + delta * 0.35) % 6;
   wheelGrooves.style.setProperty("--wheel-offset", `${state.wheelOffset}px`);
   updateScrollIndicators();

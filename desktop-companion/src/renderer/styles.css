@@ -371,19 +371,9 @@ body.orient-horizontal .strip-buttons {
   cursor: default;
 }
 
+/* Keep inner content vertically arranged across ALL 4 docking edges */
 body.orient-horizontal #content-view {
-  flex-direction: row;
-  align-items: stretch;
-}
-body.orient-horizontal .scroll-ind {
-  width: 12px;
-  height: auto;
-}
-body.orient-horizontal .scroll-ind.up svg {
-  transform: rotate(-90deg);
-}
-body.orient-horizontal .scroll-ind.down svg {
-  transform: rotate(-90deg);
+  flex-direction: column;
 }
 
 /* ITEMS LIST */
@@ -402,13 +392,6 @@ body.orient-horizontal .scroll-ind.down svg {
 }
 .items-list::-webkit-scrollbar {
   display: none;
-}
-
-body.orient-horizontal:not(.settings-open) .items-list {
-  flex-direction: row;
-  overflow-x: auto;
-  overflow-y: hidden;
-  align-items: stretch;
 }
 
 /* CARDS */
@@ -465,15 +448,8 @@ body.orient-horizontal:not(.settings-open) .items-list {
   user-select: text;
 }
 
-body.orient-horizontal:not(.settings-open) .item-card {
-  width: 104px;
-  height: auto;
-  display: flex;
-  flex-direction: column;
-}
 body.orient-horizontal:not(.settings-open) .image-card {
-  width: 108px;
-  height: 100%;
+  height: 78px;
 }
 
 .file-card {
@@ -481,11 +457,6 @@ body.orient-horizontal:not(.settings-open) .image-card {
   display: flex;
   align-items: center;
   gap: 6px;
-}
-body.orient-horizontal:not(.settings-open) .file-card {
-  flex-direction: column;
-  justify-content: center;
-  text-align: center;
 }
 .file-badge {
   width: 24px;

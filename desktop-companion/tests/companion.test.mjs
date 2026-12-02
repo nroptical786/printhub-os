@@ -19,6 +19,14 @@ const {
   parseMacLpstat,
   mapWindowsPrinterStatus,
 } = require("../src/main/printer-engine.js");
+const {
+  SIZE_PRESETS,
+  clampDimensions,
+  computeWindowBounds,
+  findNearestEdge,
+  isAllowedCorsOrigin,
+} = require("../src/main/layout-math.js");
+const http = require("node:http");
 
 const TEST_BASE_DIR = path.join(os.tmpdir(), `printhub-companion-test-${Date.now()}`);
 
@@ -297,6 +305,120 @@ describe("Print Hub Floating Clipboard Companion — Core Engine & Storage", () 
     assert.equal(parsedMac[0].connected, true);
     assert.equal(parsedMac[1].name, "Brother_HL");
     assert.equal(parsedMac[1].connected, false);
+  });
+
+  test("LayoutMath 4-edge bounds, multi-monitor, pill-anchored settings, and CORS security", () => {
+    const mon2 = { x: 1920, y: 40, width: 2560, height: 1360 };
+    const anchor = { refX: 2500, refY: 500, centerX: 2500, centerY: 500 };
+
+    const leftBounds = computeWindowBounds({
+      edge: "left",
+      expanded: true,
+      settingsMode: false,
+      deviceSize: SIZE_PRESETS.medium.vertical,
+      workArea: mon2,
+      anchor,
+    });
+    assert.equal(leftBounds.x, 1920);
+    assert.ok(leftBounds.y >= mon2.y && leftBounds.y + leftBounds.height <= mon2.y + mon2.height);
+
+    const rightBounds = computeWindowBounds({
+      edge: "right",
+      expanded: true,
+      settingsMode: false,
+      deviceSize: SIZE_PRESETS.medium.vertical,
+      workArea: mon2,
+      anchor,
+    });
+    assert.equal(rightBounds.x + rightBounds.width, mon2.x + mon2.width);
+
+    const topBounds = computeWindowBounds({
+      edge: "top",
+      expanded: true,
+      settingsMode: false,
+      deviceSize: SIZE_PRESETS.medium.horizontal,
+      workArea: mon2,
+      anchor,
+    });
+    assert.equal(topBounds.y, 40);
+
+    const bottomBounds = computeWindowBounds({
+      edge: "bottom",
+      expanded: true,
+      settingsMode: false,
+      deviceSize: SIZE_PRESETS.medium.horizontal,
+      workArea: mon2,
+      anchor,
+    });
+    assert.equal(bottomBounds.y + bottomBounds.height, mon2.y + mon2.height);
+
+    // Pill-anchored Settings opens near anchor and collapses back to exact same anchor Y
+    const setBounds = computeWindowBounds({
+      edge: "left",
+      expanded: true,
+      settingsMode: true,
+      deviceSize: SIZE_PRESETS.medium.vertical,
+      workArea: mon2,
+      anchor,
+    });
+    assert.equal(setBounds.x, 1920);
+    assert.ok(Math.abs(setBounds.y + setBounds.height / 2 - anchor.centerY) <= 1);
+
+    const collapsedBack = computeWindowBounds({
+      edge: "left",
+      expanded: false,
+      settingsMode: false,
+      workArea: mon2,
+      anchor,
+    });
+    assert.equal(collapsedBack.x, 1920);
+    assert.ok(Math.abs(collapsedBack.y + collapsedBack.height / 2 - anchor.centerY) <= 1);
+
+    // Clamp dimensions and nearest edge detection
+    const clamped = clampDimensions("top", 50, 9999, mon2);
+    assert.equal(clamped.width, 250);
+    assert.equal(clamped.height, Math.round(mon2.height * 0.85));
+    assert.equal(findNearestEdge({ x: 4400, y: 500, width: 80, height: 100, workArea: mon2 }), "right");
+    assert.equal(findNearestEdge({ x: 2500, y: 1320, width: 100, height: 70, workArea: mon2 }), "bottom");
+
+    // CORS security
+    assert.equal(isAllowedCorsOrigin("http://localhost:8080"), true);
+    assert.equal(isAllowedCorsOrigin("https://os-main-blush.vercel.app"), true);
+    assert.equal(isAllowedCorsOrigin("https://evil-site.example"), false);
+  });
+
+  test("AppUpdater rejects invalid PE MZ header and SHA-256 mismatch", async () => {
+    const tmpDir = path.join(TEST_BASE_DIR, "updater-dl");
+    fs.mkdirSync(tmpDir, { recursive: true });
+    let servePayload = Buffer.from("NOT_AN_EXE_PAYLOAD");
+    const srv = http.createServer((_req, res) => {
+      res.writeHead(200, { "Content-Type": "application/octet-stream", "Content-Length": servePayload.length });
+      res.end(servePayload);
+    });
+    await new Promise((r) => srv.listen(0, "127.0.0.1", r));
+    const port = srv.address().port;
+
+    try {
+      const updater = new AppUpdater({ currentVersion: "1.0.0", tempDir: tmpDir, stateDir: tmpDir });
+      updater.lastRelease = {
+        updateAvailable: true,
+        latestVersion: "1.2.0",
+        downloadUrl: `http://127.0.0.1:${port}/Setup.exe`,
+        sha256: "",
+      };
+      const badMz = await updater.downloadUpdate();
+      assert.equal(badMz.ok, false);
+      assert.match(badMz.error, /not a valid Windows executable/i);
+
+      // Valid MZ header but wrong SHA-256 -> rejected
+      servePayload = Buffer.from("MZ_FAKE_INSTALLER_DATA");
+      updater.lastRelease.sha256 = "0".repeat(64);
+      const badHash = await updater.downloadUpdate();
+      assert.equal(badHash.ok, false);
+      assert.match(badHash.error, /SHA-256/i);
+    } finally {
+      srv.close();
+    }
   });
 });
 

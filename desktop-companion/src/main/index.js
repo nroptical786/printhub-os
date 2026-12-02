@@ -26,27 +26,20 @@ const { ClipboardEngine } = require("./clipboard-engine");
 const { LicenseManager } = require("./license-manager");
 const { AppUpdater } = require("./updater");
 const { PrinterEngine } = require("./printer-engine");
+const {
+  SIZE_PRESETS,
+  SETTINGS_PANEL_SIZE,
+  HANDLE_SPACE,
+  SHADOW_PAD,
+  COLLAPSED_VERTICAL_SIZE,
+  COLLAPSED_HORIZONTAL_SIZE,
+  isHorizontalEdge,
+  clampDimensions,
+  computeWindowBounds,
+  findNearestEdge,
+  isAllowedCorsOrigin,
+} = require("./layout-math");
 
-const SIZE_PRESETS = {
-  small: {
-    vertical: { width: 150, height: 266 },
-    horizontal: { width: 276, height: 148 },
-  },
-  medium: {
-    vertical: { width: 172, height: 326 },
-    horizontal: { width: 344, height: 172 },
-  },
-  large: {
-    vertical: { width: 222, height: 416 },
-    horizontal: { width: 440, height: 214 },
-  },
-};
-
-const SETTINGS_PANEL_SIZE = { width: 356, height: 520 };
-const HANDLE_SPACE = 26;
-const SHADOW_PAD = 12;
-const COLLAPSED_VERTICAL_SIZE = { width: 32, height: 76 };
-const COLLAPSED_HORIZONTAL_SIZE = { width: 76, height: 32 };
 const HEALTH_PORT = 47821;
 const IMAGE_EXTS = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".ico"]);
 
@@ -75,84 +68,46 @@ function getWatcherExePath() {
   return path.join(__dirname, "..", "..", "native", "clipboard-watcher.exe");
 }
 
-function isHorizontalEdge(edge) {
-  return edge === "top" || edge === "bottom";
+function getActiveWorkArea() {
+  const anchor = db?.getSetting("pillAnchor", null);
+  if (anchor && Number.isFinite(anchor.refX) && Number.isFinite(anchor.refY)) {
+    return screen.getDisplayNearestPoint({ x: Math.round(anchor.refX), y: Math.round(anchor.refY) }).workArea;
+  }
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    const [x, y] = mainWindow.getPosition();
+    const [w, h] = mainWindow.getSize();
+    return screen.getDisplayNearestPoint({ x: x + Math.round(w / 2), y: y + Math.round(h / 2) }).workArea;
+  }
+  return screen.getPrimaryDisplay().workArea;
 }
 
 function getActiveDeviceDimensions(edge) {
   const horiz = isHorizontalEdge(edge);
   const preset = db.getSetting("sizePreset", "medium");
-  const wa = screen.getPrimaryDisplay().workArea;
+  const wa = getActiveWorkArea();
 
   if (preset === "custom") {
     const fallback = horiz ? SIZE_PRESETS.medium.horizontal : SIZE_PRESETS.medium.vertical;
     const saved = db.getSetting(horiz ? "customSizeHorizontal" : "customSizeVertical", fallback);
-    const maxW = Math.round(wa.width * 0.85);
-    const maxH = Math.round(wa.height * 0.85);
-    return {
-      width: Math.max(horiz ? 250 : 140, Math.min(Number(saved.width) || fallback.width, maxW)),
-      height: Math.max(horiz ? 136 : 240, Math.min(Number(saved.height) || fallback.height, maxH)),
-    };
+    return clampDimensions(edge, saved?.width, saved?.height, wa);
   }
 
   const p = SIZE_PRESETS[preset] || SIZE_PRESETS.medium;
-  return horiz ? { ...p.horizontal } : { ...p.vertical };
-}
-
-function getWindowSizeForState(edge, expanded, settingsMode = false) {
-  if (!expanded) {
-    return isHorizontalEdge(edge) ? COLLAPSED_HORIZONTAL_SIZE : COLLAPSED_VERTICAL_SIZE;
-  }
-  const wa = screen.getPrimaryDisplay().workArea;
-  if (settingsMode) {
-    const targetW = Math.min(SETTINGS_PANEL_SIZE.width, wa.width - 28);
-    const targetH = Math.min(SETTINGS_PANEL_SIZE.height, wa.height - 28);
-    return isHorizontalEdge(edge)
-      ? { width: targetW + SHADOW_PAD, height: targetH + HANDLE_SPACE + SHADOW_PAD }
-      : { width: targetW + HANDLE_SPACE + SHADOW_PAD, height: targetH + SHADOW_PAD };
-  }
-
-  const dev = getActiveDeviceDimensions(edge);
-  return isHorizontalEdge(edge)
-    ? { width: dev.width + SHADOW_PAD, height: dev.height + HANDLE_SPACE + SHADOW_PAD }
-    : { width: dev.width + HANDLE_SPACE + SHADOW_PAD, height: dev.height + SHADOW_PAD };
+  return clampDimensions(edge, (horiz ? p.horizontal : p.vertical).width, (horiz ? p.horizontal : p.vertical).height, wa);
 }
 
 function computeAnchoredBounds(edge, expanded, settingsMode = false) {
-  const size = getWindowSizeForState(edge, expanded, settingsMode);
   const anchor = db.getSetting("pillAnchor", null);
-  const refPoint = anchor
-    ? { x: Math.round(anchor.refX || 0), y: Math.round(anchor.refY || 0) }
-    : screen.getPrimaryDisplay().workArea;
-  const display = screen.getDisplayNearestPoint(refPoint);
-  const wa = display.workArea;
-
-  const centerY = anchor?.centerY ?? wa.y + Math.round(wa.height / 2);
-  const centerX = anchor?.centerX ?? wa.x + Math.round(wa.width / 2);
-
-  let x = wa.x;
-  let y = wa.y;
-
-  if (edge === "left") {
-    x = wa.x;
-    y = Math.max(wa.y, Math.min(centerY - Math.round(size.height / 2), wa.y + wa.height - size.height));
-  } else if (edge === "right") {
-    x = wa.x + wa.width - size.width;
-    y = Math.max(wa.y, Math.min(centerY - Math.round(size.height / 2), wa.y + wa.height - size.height));
-  } else if (edge === "top") {
-    x = Math.max(wa.x, Math.min(centerX - Math.round(size.width / 2), wa.x + wa.width - size.width));
-    y = wa.y;
-  } else if (edge === "bottom") {
-    x = Math.max(wa.x, Math.min(centerX - Math.round(size.width / 2), wa.x + wa.width - size.width));
-    y = wa.y + wa.height - size.height;
-  }
-
-  return {
-    x: Math.round(x),
-    y: Math.round(y),
-    width: Math.round(size.width),
-    height: Math.round(size.height),
-  };
+  const wa = getActiveWorkArea();
+  const dev = getActiveDeviceDimensions(edge);
+  return computeWindowBounds({
+    edge,
+    expanded,
+    settingsMode,
+    deviceSize: dev,
+    workArea: wa,
+    anchor,
+  });
 }
 
 function savePillAnchorFromWindow() {
@@ -288,12 +243,23 @@ function createTray() {
 
 function startHealthServer() {
   healthServer = http.createServer(async (req, res) => {
-    res.setHeader("Access-Control-Allow-Origin", "*");
+    const origin = req.headers.origin;
+    const serverUrl = db?.getSetting("serverUrl", "https://os-main-blush.vercel.app");
+    const corsOk = isAllowedCorsOrigin(origin, serverUrl);
+    if (origin && corsOk) {
+      res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Vary", "Origin");
+    }
     res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
     res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
     if (req.method === "OPTIONS") {
-      res.writeHead(204);
+      res.writeHead(corsOk ? 204 : 403);
       res.end();
+      return;
+    }
+    if (!corsOk) {
+      res.writeHead(403, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+      res.end(JSON.stringify({ ok: false, error: "Origin not allowed" }));
       return;
     }
     if (req.url === "/health" && req.method === "GET") {
@@ -427,16 +393,8 @@ function registerIpcHandlers() {
   ipcMain.handle("window:resize-custom", (_e, { width, height }) => {
     const edge = db.getSetting("dockEdge", "left");
     const horiz = isHorizontalEdge(edge);
-    const wa = screen.getPrimaryDisplay().workArea;
-    const minW = horiz ? 250 : 140;
-    const minH = horiz ? 136 : 240;
-    const maxW = Math.round(wa.width * 0.85);
-    const maxH = Math.round(wa.height * 0.85);
-
-    const next = {
-      width: Math.max(minW, Math.min(Math.round(Number(width) || 172), maxW)),
-      height: Math.max(minH, Math.min(Math.round(Number(height) || 326), maxH)),
-    };
+    const wa = getActiveWorkArea();
+    const next = clampDimensions(edge, width, height, wa);
     db.setSetting("sizePreset", "custom");
     db.setSetting(horiz ? "customSizeHorizontal" : "customSizeVertical", next);
     applyWindowLayout();
@@ -448,11 +406,8 @@ function registerIpcHandlers() {
     const horiz = isHorizontalEdge(edge);
     const curr = getActiveDeviceDimensions(edge);
     const step = Number(delta) || 16;
-    const wa = screen.getPrimaryDisplay().workArea;
-    const next = {
-      width: Math.max(horiz ? 250 : 140, Math.min(curr.width + step, Math.round(wa.width * 0.85))),
-      height: Math.max(horiz ? 136 : 240, Math.min(curr.height + Math.round(step * 1.25), Math.round(wa.height * 0.85))),
-    };
+    const wa = getActiveWorkArea();
+    const next = clampDimensions(edge, curr.width + step, curr.height + Math.round(step * 1.25), wa);
     db.setSetting("sizePreset", "custom");
     db.setSetting(horiz ? "customSizeHorizontal" : "customSizeVertical", next);
     applyWindowLayout();
@@ -489,14 +444,7 @@ function registerIpcHandlers() {
     const display = screen.getDisplayNearestPoint({ x: cx, y: cy });
     const wa = display.workArea;
 
-    const distances = [
-      { edge: "left", d: Math.abs(x - wa.x) },
-      { edge: "right", d: Math.abs(wa.x + wa.width - (x + w)) },
-      { edge: "top", d: Math.abs(y - wa.y) },
-      { edge: "bottom", d: Math.abs(wa.y + wa.height - (y + h)) },
-    ].sort((a, b) => a.d - b.d);
-
-    const bestEdge = distances[0].edge;
+    const bestEdge = findNearestEdge({ x, y, width: w, height: h, workArea: wa });
     db.setSetting("dockEdge", bestEdge);
     db.setSetting("pillAnchor", { refX: cx, refY: cy, centerX: cx, centerY: cy });
     applyWindowLayout();
