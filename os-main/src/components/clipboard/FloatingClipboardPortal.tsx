@@ -55,15 +55,25 @@ interface Entitlement {
   reason: string;
 }
 
-const COMPANION_VERSION = "1.0.0";
-const DOWNLOAD_URL =
-  "https://github.com/nroptical786/printhub-os/releases/download/v1.0.0/PrintHub-Companion-Setup-1.0.0.exe";
+interface ReleaseManifest {
+  ok: boolean;
+  latestVersion: string;
+  releaseTag?: string;
+  fileName?: string;
+  downloadUrl: string;
+  sha256?: string;
+  error?: string;
+}
+
 const LOCAL_COMPANION_HEALTH_URL = "http://127.0.0.1:47821/health";
 
 export function FloatingClipboardPortal() {
   const { user, demoUser } = useAuth();
   const userId = user?.id || demoUser?.id || "demo-operator-01";
 
+  const [release, setRelease] = useState<ReleaseManifest | null>(null);
+  const [releaseLoading, setReleaseLoading] = useState(true);
+  const [releaseError, setReleaseError] = useState<string | null>(null);
   const [devices, setDevices] = useState<CompanionDevice[]>([]);
   const [membership, setMembership] = useState<CompanionMembership | null>(null);
   const [entitlement, setEntitlement] = useState<Entitlement | null>(null);
@@ -130,10 +140,31 @@ export function FloatingClipboardPortal() {
     setCompanionOnline("offline");
   }, []);
 
+  const loadRelease = useCallback(async () => {
+    setReleaseLoading(true);
+    setReleaseError(null);
+    try {
+      const res = await fetch("/api/companion/release", { cache: "no-store" });
+      const data = (await res.json()) as ReleaseManifest;
+      if (!res.ok || !data.ok || !data.latestVersion || !data.downloadUrl) {
+        setRelease(null);
+        setReleaseError(data.error || "Unable to fetch latest release metadata.");
+        return;
+      }
+      setRelease(data);
+    } catch {
+      setRelease(null);
+      setReleaseError("Unable to reach release service.");
+    } finally {
+      setReleaseLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
+    void loadRelease();
     void fetchServerLicenseState();
     void checkLocalCompanion();
-  }, [fetchServerLicenseState, checkLocalCompanion]);
+  }, [loadRelease, fetchServerLicenseState, checkLocalCompanion]);
 
   const handleRevokeDevice = async (deviceId: string, deviceName: string) => {
     setRevokingId(deviceId);
@@ -231,19 +262,45 @@ export function FloatingClipboardPortal() {
 
           {/* Download CTA */}
           <div className="flex flex-col gap-2.5 shrink-0">
-            <a
-              href={DOWNLOAD_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              download="PrintHub-Companion-Setup-1.0.0.exe"
-              className="inline-flex items-center justify-center gap-2.5 rounded-2xl gradient-primary px-6 py-3.5 text-sm font-extrabold text-primary-foreground shadow-glow transition-opacity hover:opacity-95"
-            >
-              <Download className="size-4" />
-              <span>Download Windows Companion</span>
-            </a>
-            <p className="text-center text-[11px] text-muted-foreground">
-              Windows NSIS Installer · v{COMPANION_VERSION} · Local-First SQLite
-            </p>
+            {releaseLoading ? (
+              <div className="inline-flex items-center justify-center gap-2 rounded-2xl bg-muted px-6 py-3.5 text-sm font-bold text-muted-foreground">
+                <RefreshCw className="size-4 animate-spin" />
+                <span>Checking latest release...</span>
+              </div>
+            ) : release?.downloadUrl ? (
+              <>
+                <a
+                  href={release.downloadUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download={release.fileName || `PrintHub-Companion-Setup-${release.latestVersion}.exe`}
+                  data-testid="companion-download-link"
+                  className="inline-flex items-center justify-center gap-2.5 rounded-2xl gradient-primary px-6 py-3.5 text-sm font-extrabold text-primary-foreground shadow-glow transition-opacity hover:opacity-95"
+                >
+                  <Download className="size-4" />
+                  <span>Download Windows Companion</span>
+                </a>
+                <p
+                  data-testid="companion-release-version"
+                  className="text-center text-[11px] text-muted-foreground"
+                >
+                  Windows NSIS Installer · v{release.latestVersion} · Local-First SQLite
+                </p>
+              </>
+            ) : (
+              <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-center">
+                <span className="text-xs font-bold text-amber-600">
+                  {releaseError || "Release download temporarily unavailable"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void loadRelease()}
+                  className="text-[11px] font-bold text-primary underline"
+                >
+                  Retry release lookup
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -513,7 +570,10 @@ export function FloatingClipboardPortal() {
             <li>
               Download and run{" "}
               <code className="text-foreground font-semibold">
-                PrintHub-Companion-Setup-{COMPANION_VERSION}.exe
+                {release?.fileName ||
+                  (release?.latestVersion
+                    ? `PrintHub-Companion-Setup-${release.latestVersion}.exe`
+                    : "PrintHub-Companion-Setup-<latest>.exe")}
               </code>{" "}
               on Windows 10/11.
             </li>

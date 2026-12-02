@@ -8,7 +8,7 @@ const DEFAULT_SERVER_URL = "https://os-main-blush.vercel.app";
 const OFFLINE_GRACE_MS = 24 * 60 * 60 * 1000; // 24 hours
 
 class LicenseManager {
-  constructor({ baseDir, db, safeStorage, appVersion = "1.2.1", onStateChange }) {
+  constructor({ baseDir, db, safeStorage, appVersion = "1.2.2", onStateChange }) {
     this.baseDir = baseDir;
     this.db = db;
     this.safeStorage = safeStorage;

@@ -4,19 +4,7 @@ import type {} from "@tanstack/react-start";
 const GITHUB_RELEASES_LATEST =
   "https://api.github.com/repos/nroptical786/printhub-os/releases/latest";
 
-const FALLBACK_RELEASE = {
-  ok: true,
-  latestVersion: "1.0.0",
-  minSupportedVersion: "1.0.0",
-  platform: "win32-x64",
-  downloadUrl:
-    "https://github.com/nroptical786/printhub-os/releases/download/v1.0.0/PrintHub-Companion-Setup-1.0.0.exe",
-  downloadPath: "/downloads/PrintHub-Companion-Setup-1.0.0.exe",
-  sha256: "c60b2552ba80e9c9fd94a947dfca654d00684a251e6cd0d5a7dc29712105dee1",
-  releaseNotes:
-    "Print Hub Retro Handheld Clipboard Companion v1.0.0: matte-black edge-docked handheld device, tactile rubber scroll wheel, Saved Text / Images & Files / Pinned, Win32 clipboard + File Explorer CF_HDROP capture, native drag-and-drop, DPAPI token vault, auto-theme, and SHA-256 verified updates.",
-  publishedAt: "2026-12-01T00:00:00Z",
-};
+const MIN_SUPPORTED_VERSION = "1.0.0";
 
 interface GitHubAsset {
   name?: string;
@@ -43,7 +31,7 @@ export const Route = createFileRoute("/api/companion/release")({
     handlers: {
       GET: async () => {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 2500);
+        const timer = setTimeout(() => controller.abort(), 4000);
         try {
           const res = await fetch(GITHUB_RELEASES_LATEST, {
             signal: controller.signal,
@@ -63,38 +51,48 @@ export const Route = createFileRoute("/api/companion/release")({
                   typeof asset.browser_download_url === "string" &&
                   asset.browser_download_url.startsWith("https://"),
               );
-              if (version && exeAsset?.browser_download_url) {
-                const parsedSha = parseSha256FromBody(release.body);
-                const sha256 =
-                  parsedSha ||
-                  (version === FALLBACK_RELEASE.latestVersion ? FALLBACK_RELEASE.sha256 : "");
+              if (version && exeAsset?.name && exeAsset?.browser_download_url) {
+                const sha256 = parseSha256FromBody(release.body);
                 return Response.json(
                   {
                     ok: true,
                     latestVersion: version,
-                    minSupportedVersion: FALLBACK_RELEASE.minSupportedVersion,
+                    releaseTag: release.tag_name,
+                    minSupportedVersion: MIN_SUPPORTED_VERSION,
                     platform: "win32-x64",
+                    fileName: exeAsset.name,
                     downloadUrl: exeAsset.browser_download_url,
-                    downloadPath: `/downloads/${exeAsset.name}`,
                     sha256,
-                    releaseNotes:
-                      (release.body ?? "").trim() || FALLBACK_RELEASE.releaseNotes,
-                    publishedAt: release.published_at || FALLBACK_RELEASE.publishedAt,
+                    releaseNotes: (release.body ?? "").trim(),
+                    publishedAt: release.published_at || "",
                   },
-                  { headers: { "Cache-Control": "no-store" } },
+                  {
+                    headers: {
+                      "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+                    },
+                  },
                 );
               }
             }
           }
         } catch {
-          // Fall back safely when GitHub API is unreachable or times out.
+          // Handled cleanly below with 503 unavailable status
         } finally {
           clearTimeout(timer);
         }
 
-        return Response.json(FALLBACK_RELEASE, {
-          headers: { "Cache-Control": "no-store" },
-        });
+        return Response.json(
+          {
+            ok: false,
+            error: "Latest Desktop Companion release manifest is temporarily unavailable.",
+          },
+          {
+            status: 503,
+            headers: {
+              "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+            },
+          },
+        );
       },
     },
   },

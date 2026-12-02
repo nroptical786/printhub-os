@@ -30,7 +30,7 @@ function isTrustedUpdateUrl(urlStr) {
 
 class AppUpdater {
   constructor({ currentVersion, tempDir, stateDir, onProgress }) {
-    this.currentVersion = currentVersion || "1.2.1";
+    this.currentVersion = currentVersion || "1.2.2";
     this.tempDir = tempDir;
     this.stateDir = stateDir || tempDir;
     this.recoveryFile = path.join(this.stateDir, "pending-update.json");

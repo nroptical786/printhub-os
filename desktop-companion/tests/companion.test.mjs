@@ -456,6 +456,29 @@ describe("Print Hub Floating Clipboard Companion — Core Engine & Storage", () 
     // Ensure 2-column grid rule on .strip-buttons does not exist
     assert.equal(css.includes("grid-template-columns: repeat(2, 24px)"), false);
   });
+
+  test("Release version consistency: no stale 1.0.0 in website portal, release API, or companion UI", () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(process.cwd(), "package.json"), "utf8"));
+    const expectedVer = pkg.version;
+
+    const lmSrc = fs.readFileSync(path.join(process.cwd(), "src", "main", "license-manager.js"), "utf8");
+    const upSrc = fs.readFileSync(path.join(process.cwd(), "src", "main", "updater.js"), "utf8");
+    const appSrc = fs.readFileSync(path.join(process.cwd(), "src", "renderer", "app.js"), "utf8");
+    assert.ok(lmSrc.includes(`appVersion = "${expectedVer}"`));
+    assert.ok(upSrc.includes(`currentVersion || "${expectedVer}"`));
+    assert.ok(appSrc.includes(`s.appVersion || "${expectedVer}"`));
+
+    const portalPath = path.resolve(process.cwd(), "..", "os-main", "src", "components", "clipboard", "FloatingClipboardPortal.tsx");
+    const releaseApiPath = path.resolve(process.cwd(), "..", "os-main", "src", "routes", "api", "companion", "release.ts");
+    const portalSrc = fs.readFileSync(portalPath, "utf8");
+    const releaseApiSrc = fs.readFileSync(releaseApiPath, "utf8");
+
+    assert.equal(portalSrc.includes("1.0.0"), false);
+    assert.equal(portalSrc.includes("PrintHub-Companion-Setup-1.0.0.exe"), false);
+    assert.ok(portalSrc.includes("/api/companion/release"));
+    assert.equal(releaseApiSrc.includes("PrintHub-Companion-Setup-1.0.0.exe"), false);
+    assert.ok(releaseApiSrc.includes("no-store"));
+  });
 });
 
 describe("Print Hub Server-Authoritative Licensing & Device Limits", () => {
