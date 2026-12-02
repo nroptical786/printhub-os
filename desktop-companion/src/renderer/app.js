@@ -891,7 +891,7 @@ async function renderSettings() {
   upCard.className = "set-card";
   upCard.innerHTML = `
     <div class="set-title">App Updates</div>
-    <div class="set-val">Installed: v${s.appVersion || "1.0.0"}</div>
+    <div class="set-val">Installed: v${s.appVersion || "1.2.1"}</div>
   `;
   if (state.updateRecovery?.recovered) {
     upCard.innerHTML += `<div class="error-msg">Previous update to v${state.updateRecovery.failedTargetVersion} did not finish. Your data is intact.</div>`;
@@ -970,7 +970,7 @@ async function renderSettings() {
     <div class="set-title">About</div>
     <div style="display:flex;align-items:center;gap:8px;">
       <img src="../../assets/companion-logo.svg" alt="" style="width:24px;height:24px;border-radius:6px;" />
-      <div class="set-val"><strong>Print Hub Floating Clipboard</strong> · v${s.appVersion || "1.0.0"} · ${s.platform === "darwin" ? "macOS" : "Windows x64"}</div>
+      <div class="set-val"><strong>Print Hub Floating Clipboard</strong> · v${s.appVersion || "1.2.1"} · ${s.platform === "darwin" ? "macOS" : "Windows x64"}</div>
     </div>
   `;
   settingsScroll.appendChild(aboutCard);

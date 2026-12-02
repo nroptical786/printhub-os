@@ -25,6 +25,7 @@ const {
   computeWindowBounds,
   findNearestEdge,
   isAllowedCorsOrigin,
+  resolveDisplayWorkArea,
 } = require("../src/main/layout-math.js");
 const http = require("node:http");
 
@@ -419,6 +420,41 @@ describe("Print Hub Floating Clipboard Companion — Core Engine & Storage", () 
     } finally {
       srv.close();
     }
+  });
+
+  test("Multi-monitor displayId resolution & fallback when monitor disconnects", () => {
+    const d1 = { id: 101, workArea: { x: 0, y: 0, width: 1920, height: 1040 } };
+    const d2 = { id: 202, workArea: { x: 1920, y: 0, width: 2560, height: 1400 } };
+
+    // Both monitors connected -> resolves exact displayId 202
+    const wa2 = resolveDisplayWorkArea({
+      anchor: { displayId: 202, refX: 2500, refY: 500 },
+      displays: [d1, d2],
+      primaryWorkArea: d1.workArea,
+    });
+    assert.deepEqual(wa2, d2.workArea);
+
+    // Monitor 202 disconnected -> falls back safely to d1
+    const waFallback = resolveDisplayWorkArea({
+      anchor: { displayId: 202, refX: 2500, refY: 500 },
+      displays: [d1],
+      primaryWorkArea: d1.workArea,
+    });
+    assert.deepEqual(waFallback, d1.workArea);
+  });
+
+  test("UI single-column control order (Settings -> Copy -> Images -> Pins) & no 2x2 grid", () => {
+    const html = fs.readFileSync(path.join(process.cwd(), "src", "renderer", "index.html"), "utf8");
+    const css = fs.readFileSync(path.join(process.cwd(), "src", "renderer", "styles.css"), "utf8");
+
+    const order = ["settings", "copy", "images", "pinned"].map((sec) =>
+      html.indexOf(`data-section="${sec}"`),
+    );
+    assert.ok(order.every((idx) => idx !== -1));
+    assert.ok(order[0] < order[1] && order[1] < order[2] && order[2] < order[3]);
+
+    // Ensure 2-column grid rule on .strip-buttons does not exist
+    assert.equal(css.includes("grid-template-columns: repeat(2, 24px)"), false);
   });
 });
 

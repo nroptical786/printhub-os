@@ -125,6 +125,32 @@ function isAllowedCorsOrigin(origin, configuredServerUrl) {
   return false;
 }
 
+function resolveDisplayWorkArea({ anchor, displays, primaryWorkArea }) {
+  const fallback = primaryWorkArea || { x: 0, y: 0, width: 1920, height: 1080 };
+  const list = Array.isArray(displays) ? displays : [];
+  if (anchor && anchor.displayId !== undefined && anchor.displayId !== null) {
+    const exact = list.find((d) => d && d.id === anchor.displayId && d.workArea);
+    if (exact) return exact.workArea;
+  }
+  if (anchor && Number.isFinite(anchor.refX) && Number.isFinite(anchor.refY) && list.length > 0) {
+    let best = null;
+    let bestDist = Infinity;
+    for (const d of list) {
+      if (!d?.workArea) continue;
+      const wa = d.workArea;
+      const cx = wa.x + wa.width / 2;
+      const cy = wa.y + wa.height / 2;
+      const dist = Math.hypot(anchor.refX - cx, anchor.refY - cy);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = wa;
+      }
+    }
+    if (best) return best;
+  }
+  return fallback;
+}
+
 module.exports = {
   SIZE_PRESETS,
   SETTINGS_PANEL_SIZE,
@@ -138,4 +164,5 @@ module.exports = {
   computeWindowBounds,
   findNearestEdge,
   isAllowedCorsOrigin,
+  resolveDisplayWorkArea,
 };

@@ -1,6 +1,6 @@
 {
   "name": "printhub-floating-clipboard-companion",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Print Hub Windows Desktop Companion — Floating Clipboard Manager (Copy, Images, Pinned) with local-first SQLite storage and server-authoritative licensing.",
   "main": "src/main/index.js",
   "author": "Print Hub / Shop OS",

@@ -38,6 +38,7 @@ const {
   computeWindowBounds,
   findNearestEdge,
   isAllowedCorsOrigin,
+  resolveDisplayWorkArea,
 } = require("./layout-math");
 
 const HEALTH_PORT = 47821;
@@ -70,15 +71,17 @@ function getWatcherExePath() {
 
 function getActiveWorkArea() {
   const anchor = db?.getSetting("pillAnchor", null);
-  if (anchor && Number.isFinite(anchor.refX) && Number.isFinite(anchor.refY)) {
-    return screen.getDisplayNearestPoint({ x: Math.round(anchor.refX), y: Math.round(anchor.refY) }).workArea;
+  const displays = screen.getAllDisplays();
+  const primaryWorkArea = screen.getPrimaryDisplay().workArea;
+  if (anchor) {
+    return resolveDisplayWorkArea({ anchor, displays, primaryWorkArea });
   }
   if (mainWindow && !mainWindow.isDestroyed()) {
     const [x, y] = mainWindow.getPosition();
     const [w, h] = mainWindow.getSize();
     return screen.getDisplayNearestPoint({ x: x + Math.round(w / 2), y: y + Math.round(h / 2) }).workArea;
   }
-  return screen.getPrimaryDisplay().workArea;
+  return primaryWorkArea;
 }
 
 function getActiveDeviceDimensions(edge) {
@@ -446,7 +449,13 @@ function registerIpcHandlers() {
 
     const bestEdge = findNearestEdge({ x, y, width: w, height: h, workArea: wa });
     db.setSetting("dockEdge", bestEdge);
-    db.setSetting("pillAnchor", { refX: cx, refY: cy, centerX: cx, centerY: cy });
+    db.setSetting("pillAnchor", {
+      displayId: display.id,
+      refX: cx,
+      refY: cy,
+      centerX: cx,
+      centerY: cy,
+    });
     applyWindowLayout();
     return getAllSettings();
   });
