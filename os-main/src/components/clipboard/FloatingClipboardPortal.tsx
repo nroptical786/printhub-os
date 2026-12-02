@@ -246,7 +246,11 @@ export function FloatingClipboardPortal() {
                 Windows 10 / 11 (x64)
               </Badge>
               <Badge variant="outline" className="border-border/70 text-xs">
-                Version {COMPANION_VERSION}
+                {releaseLoading
+                  ? "Checking..."
+                  : release?.latestVersion
+                    ? `Version ${release.latestVersion}`
+                    : "Release Unavailable"}
               </Badge>
             </div>
 
@@ -371,7 +375,7 @@ export function FloatingClipboardPortal() {
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
             {companionOnline === "online"
-              ? `Companion v${companionInfo?.version || COMPANION_VERSION} · Monitoring ${companionInfo?.monitoring ? "ON" : "Paused"}`
+              ? `Companion v${companionInfo?.version || release?.latestVersion || "unknown"} · Monitoring ${companionInfo?.monitoring ? "ON" : "Paused"}`
               : "Install & launch the Windows Companion app to connect."}
           </p>
         </div>
