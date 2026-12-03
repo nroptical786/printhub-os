@@ -4,7 +4,6 @@ import {
   ChevronRight,
   LogOut,
   MoreHorizontal,
-  Plus,
   RotateCcw,
   type LucideIcon,
 } from "lucide-react";
@@ -21,6 +20,7 @@ export interface NavItem {
   label: string;
   icon: LucideIcon;
   exact?: boolean;
+  badge?: number;
 }
 
 export interface MoreMenuItem {
@@ -34,16 +34,14 @@ export interface MoreMenuItem {
 export function MobileBottomNav({
   items,
   toolsTo,
-  toolsLabel = "Tools",
   servicesTo,
-  servicesLabel = "Services",
-  centerAction,
-  moreTitle,
-  moreItems,
+  moreTitle = "Menu",
+  moreItems = [],
+  showMore = true,
   showLogout = false,
   showDemoReset = false,
 }: {
-  items: [NavItem, NavItem, NavItem, NavItem]; // Positions 1, 2, 4, 5
+  items: NavItem[];
   toolsTo?: string;
   toolsLabel?: string;
   servicesTo?: string;
@@ -53,8 +51,9 @@ export function MobileBottomNav({
     label: string;
     icon?: LucideIcon;
   };
-  moreTitle: string;
-  moreItems: MoreMenuItem[];
+  moreTitle?: string;
+  moreItems?: MoreMenuItem[];
+  showMore?: boolean;
   showLogout?: boolean;
   showDemoReset?: boolean;
 }) {
@@ -66,219 +65,195 @@ export function MobileBottomNav({
   const isActive = (item: NavItem) =>
     item.exact ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`);
 
-  const effectiveCenter = centerAction || (toolsTo ? { to: toolsTo, label: toolsLabel, icon: Plus } : null);
-  const centerActive = effectiveCenter
-    ? pathname === effectiveCenter.to || pathname.startsWith(`${effectiveCenter.to}/`)
-    : false;
-  const CenterIcon = effectiveCenter?.icon || Plus;
-
-  // Positions: [0]=Home, [1]=Secondary, CENTER=Action, [2]=Activity/Profile, [3] is used in More
-  const pos1 = items[0];
-  const pos2 = items[1];
-  const pos4 = items[2];
-
-  const renderTab = (item: NavItem) => {
-    const active = isActive(item);
-    const Icon = item.icon;
-    return (
-      <Link
-        key={item.to}
-        to={item.to}
-        aria-current={active ? "page" : undefined}
-        className={cn(
-          "flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 transition-colors",
-          active ? "text-primary" : "text-muted-foreground hover:text-foreground",
-        )}
-      >
-        <Icon className="size-[20px]" strokeWidth={active ? 2.4 : 1.9} />
-        <span className={cn("text-[10px] leading-tight truncate max-w-[64px]", active ? "font-bold" : "font-semibold")}>
-          {item.label}
-        </span>
-      </Link>
-    );
-  };
+  const colCount = items.length + (showMore ? 1 : 0);
 
   return (
     <>
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-border/80 bg-card/95 backdrop-blur-md pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden"
+        className="fixed inset-x-4 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-full liquid-glass-bar px-2 py-1.5 md:hidden"
       >
-        <div className="mx-auto grid max-w-md grid-cols-5 items-end px-2 pt-1.5">
-          {/* Position 1 */}
-          {renderTab(pos1)}
-
-          {/* Position 2 */}
-          {renderTab(pos2)}
-
-                {/* Position 3: Center Action */}
-                {effectiveCenter ? (
-                  <div className="flex flex-col items-center justify-end pb-1">
-                    <Link
-                      to={effectiveCenter.to}
-                      aria-label={effectiveCenter.label}
-                      aria-current={centerActive ? "page" : undefined}
-                      className="flex flex-col items-center gap-0.5"
-                    >
-          <span
-            className={cn(
-              "gradient-primary -mt-5 flex size-12 items-center justify-center rounded-full text-white shadow-glow ring-4 ring-background transition-transform active:scale-95",
-              centerActive && "ring-primary/25",
-            )}
-          >
-            <CenterIcon className="size-6" strokeWidth={2.5} />
-          </span>
-          <span
-            className={cn(
-              "text-[10px] leading-tight",
-              centerActive ? "font-bold text-primary" : "font-semibold text-muted-foreground",
-            )}
-          >
-            {effectiveCenter.label}
-          </span>
-        </Link>
-      </div>
-      ) : (
-      <div className="flex-1" />
-          )}
-
-      {/* Position 4 */}
-      {renderTab(pos4)}
-
-      {/* Position 5: More */}
-      <button
-        type="button"
-        onClick={() => setMoreOpen(true)}
-        aria-label="More options"
-        aria-expanded={moreOpen}
-        className={cn(
-          "flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 transition-colors",
-          moreOpen ? "text-primary" : "text-muted-foreground hover:text-foreground",
-        )}
-      >
-        <MoreHorizontal className="size-[20px]" strokeWidth={2} />
-        <span className="text-[10px] font-semibold leading-tight">More</span>
-      </button>
-    </div >
-      </nav >
-
-    <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
-      <SheetContent side="bottom" className="rounded-t-4xl border-t border-border bg-card px-4 pb-8 pt-5">
-        <SheetHeader className="pb-3 text-left">
-          <SheetTitle className="text-lg font-extrabold">{moreTitle}</SheetTitle>
-        </SheetHeader>
-
-        <div className="max-h-[65vh] space-y-1.5 overflow-y-auto pr-1">
-          {toolsTo && (
-            <div className="mb-2 pb-2 border-b border-border/60">
-              <ShopToolsNavDropdown
-                toolsBasePath={toolsTo}
-                label="Shop Tools Ecosystem"
-                onItemClick={() => setMoreOpen(false)}
-              />
-            </div>
-          )}
-          {servicesTo && (
-            <div className="mb-2 pb-2 border-b border-border/60">
-              <ServicesNavDropdown
-                servicesBasePath={servicesTo}
-                label={servicesLabel}
-                onItemClick={() => setMoreOpen(false)}
-              />
-            </div>
-          )}
-          {moreItems.map((item) => {
+        <div
+          className="grid items-center gap-1"
+          style={{ gridTemplateColumns: `repeat(${colCount}, minmax(0, 1fr))` }}
+        >
+          {items.map((item) => {
+            const active = isActive(item);
             const Icon = item.icon;
-            if (item.to) {
-              return (
-                <Link
-                  key={item.label}
-                  to={item.to}
-                  onClick={() => setMoreOpen(false)}
-                  className="flex items-center justify-between rounded-2xl px-3.5 py-3 transition-colors hover:bg-muted/70"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="inline-flex size-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                      <Icon className="size-4" />
-                    </span>
-                    <div>
-                      <p className="text-sm font-bold text-foreground">{item.label}</p>
-                      {item.detail && <p className="text-xs text-muted-foreground">{item.detail}</p>}
-                    </div>
-                  </div>
-                  <ChevronRight className="size-4 text-muted-foreground" />
-                </Link>
-              );
-            }
             return (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => {
-                  setMoreOpen(false);
-                  item.onClick?.();
-                }}
-                className="flex w-full items-center justify-between rounded-2xl px-3.5 py-3 text-left transition-colors hover:bg-muted/70"
+              <Link
+                key={item.to + item.label}
+                to={item.to}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "relative flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1 transition-all duration-200 active:scale-95",
+                  active
+                    ? "bg-[#007AFF]/12 text-[#007AFF]"
+                    : "text-[#6E6E73] hover:text-[#1D1D1F]",
+                )}
               >
-                <div className="flex items-center gap-3">
-                  <span className="inline-flex size-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                    <Icon className="size-4" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-bold text-foreground">{item.label}</p>
-                    {item.detail && <p className="text-xs text-muted-foreground">{item.detail}</p>}
-                  </div>
-                </div>
-                <ChevronRight className="size-4 text-muted-foreground" />
-              </button>
+                <span className="relative">
+                  <Icon className="size-[20px]" strokeWidth={active ? 2.3 : 1.9} />
+                  {typeof item.badge === "number" && item.badge > 0 && (
+                    <span className="tabular-nums absolute -right-2.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#FF3B30] px-1 text-[10px] font-bold text-white">
+                      {item.badge}
+                    </span>
+                  )}
+                </span>
+                <span
+                  className={cn(
+                    "max-w-[68px] truncate text-[10px] leading-tight",
+                    active ? "font-bold" : "font-medium",
+                  )}
+                >
+                  {item.label}
+                </span>
+              </Link>
             );
           })}
 
-          {showDemoReset && (
+          {showMore && (
             <button
               type="button"
-              onClick={() => {
-                resetDemoData();
-                setMoreOpen(false);
-                toast.success("Demo data reset to initial state");
-              }}
-              className="flex w-full items-center justify-between rounded-2xl px-3.5 py-3 text-left transition-colors hover:bg-muted/70"
+              onClick={() => setMoreOpen(true)}
+              aria-label="More options"
+              aria-expanded={moreOpen}
+              className={cn(
+                "flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1 transition-all duration-200 active:scale-95",
+                moreOpen
+                  ? "bg-[#007AFF]/12 text-[#007AFF]"
+                  : "text-[#6E6E73] hover:text-[#1D1D1F]",
+              )}
             >
-              <div className="flex items-center gap-3">
-                <span className="inline-flex size-9 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600">
-                  <RotateCcw className="size-4" />
-                </span>
-                <div>
-                  <p className="text-sm font-bold text-foreground">Reset Demo Data</p>
-                  <p className="text-xs text-muted-foreground">Restore sample shops, orders & stock</p>
-                </div>
-              </div>
-            </button>
-          )}
-
-          {showLogout && (
-            <button
-              type="button"
-              onClick={() => {
-                logout();
-                setMoreOpen(false);
-                toast.success("Signed out");
-                void navigate({ to: "/auth" });
-              }}
-              className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-left text-destructive transition-colors hover:bg-destructive/10"
-            >
-              <span className="inline-flex size-9 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
-                <LogOut className="size-4" />
-              </span>
-              <div>
-                <p className="text-sm font-bold">Sign Out</p>
-                <p className="text-xs text-destructive/80">Switch account or return to login</p>
-              </div>
+              <MoreHorizontal className="size-[20px]" strokeWidth={2} />
+              <span className="text-[10px] font-medium leading-tight">More</span>
             </button>
           )}
         </div>
-      </SheetContent>
-    </Sheet>
+      </nav>
+
+      {showMore && (
+        <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
+          <SheetContent
+            side="bottom"
+            className="rounded-t-[28px] border-t border-[#E5E5EA] bg-[#F2F2F7] px-4 pb-[max(24px,env(safe-area-inset-bottom))] pt-5"
+          >
+            <SheetHeader className="pb-3 text-left">
+              <SheetTitle className="text-lg font-bold tracking-tight text-[#1D1D1F]">
+                {moreTitle}
+              </SheetTitle>
+            </SheetHeader>
+
+            <div className="max-h-[65vh] space-y-2 overflow-y-auto pr-1">
+              {toolsTo && (
+                <div className="rounded-2xl border border-[#E5E5EA] bg-white p-1.5">
+                  <ShopToolsNavDropdown
+                    toolsBasePath={toolsTo}
+                    onSelect={() => setMoreOpen(false)}
+                  />
+                </div>
+              )}
+
+              {servicesTo && (
+                <div className="rounded-2xl border border-[#E5E5EA] bg-white p-1.5">
+                  <ServicesNavDropdown
+                    servicesBasePath={servicesTo}
+                    onSelect={() => setMoreOpen(false)}
+                  />
+                </div>
+              )}
+
+              {moreItems.length > 0 && (
+                <div className="divide-y divide-[#E5E5EA] overflow-hidden rounded-2xl border border-[#E5E5EA] bg-white">
+                  {moreItems.map((item) => {
+                    const Icon = item.icon;
+                    if (item.to) {
+                      return (
+                        <Link
+                          key={item.label}
+                          to={item.to}
+                          onClick={() => setMoreOpen(false)}
+                          className="flex min-h-[48px] items-center gap-3 px-3.5 py-2.5 transition-colors active:bg-[#F2F2F7]"
+                        >
+                          <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#007AFF]/10 text-[#007AFF]">
+                            <Icon className="size-4" />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-semibold text-[#1D1D1F]">
+                              {item.label}
+                            </p>
+                            {item.detail && (
+                              <p className="truncate text-xs text-[#6E6E73]">{item.detail}</p>
+                            )}
+                          </div>
+                          <ChevronRight className="size-4 shrink-0 text-[#8E8E93]" />
+                        </Link>
+                      );
+                    }
+                    return (
+                      <button
+                        key={item.label}
+                        type="button"
+                        onClick={() => {
+                          setMoreOpen(false);
+                          item.onClick?.();
+                        }}
+                        className="flex min-h-[48px] w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors active:bg-[#F2F2F7]"
+                      >
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#007AFF]/10 text-[#007AFF]">
+                          <Icon className="size-4" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-[#1D1D1F]">
+                            {item.label}
+                          </p>
+                          {item.detail && (
+                            <p className="truncate text-xs text-[#6E6E73]">{item.detail}</p>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {(showDemoReset || showLogout) && (
+                <div className="divide-y divide-[#E5E5EA] overflow-hidden rounded-2xl border border-[#E5E5EA] bg-white">
+                  {showDemoReset && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        resetDemoData();
+                        setMoreOpen(false);
+                        toast.success("Demo data reset");
+                      }}
+                      className="flex min-h-[48px] w-full items-center gap-3 px-3.5 py-2.5 text-sm font-semibold text-[#1D1D1F] active:bg-[#F2F2F7]"
+                    >
+                      <RotateCcw className="size-4 text-[#6E6E73]" />
+                      Reset Demo Data
+                    </button>
+                  )}
+                  {showLogout && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        logout();
+                        setMoreOpen(false);
+                        toast.success("Signed out");
+                        void navigate({ to: "/auth" });
+                      }}
+                      className="flex min-h-[48px] w-full items-center gap-3 px-3.5 py-2.5 text-sm font-semibold text-[#FF3B30] active:bg-[#F2F2F7]"
+                    >
+                      <LogOut className="size-4" />
+                      Sign out
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          </SheetContent>
+        </Sheet>
+      )}
     </>
   );
 }

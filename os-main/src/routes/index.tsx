@@ -1,26 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion } from "motion/react";
 import {
   ArrowRight,
   BadgeIndianRupee,
+  CheckCircle2,
   Clock,
-  FileText,
   Headphones,
-  Lock,
   MessageCircle,
   Phone,
   Printer,
-  ShieldCheck,
-  Smartphone,
   Sparkles,
   Store,
+  Ticket,
   Upload,
   Wallet,
 } from "lucide-react";
 
-import heroImage from "@/assets/hero-print.webp";
-import { LogoMark } from "@/components/brand/logo";
-import { Button } from "@/components/ui/button";
 import {
   Accordion,
   AccordionContent,
@@ -31,7 +25,7 @@ import { cn } from "@/lib/utils";
 
 const title = "Shop OS — Print from your phone at any local print shop";
 const description =
-  "Enter your shop PIN, upload documents, set print options and pay at the counter. Shop OS gives print shops, Meeseva and CSC centres a smart printing workflow.";
+  "Skip the queue. Print in seconds. Customize your pages, see the exact ₹ price, and collect with your token at local print shops, Meeseva and CSC centres.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -68,12 +62,6 @@ export const Route = createFileRoute("/")({
                 acceptedAnswer: { "@type": "Answer", text: f.a },
               })),
             },
-            ...reviews.map((r) => ({
-              "@type": "Review",
-              reviewBody: r.body,
-              author: { "@type": "Person", name: r.name },
-              itemReviewed: { "@type": "SoftwareApplication", name: "Shop OS" },
-            })),
           ],
         }),
       },
@@ -82,90 +70,39 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-const features = [
+const bentoFeatures = [
   {
     icon: Upload,
-    title: "Upload anything",
-    body: "PDF, Word, images and phone scans. Reorder, rename and clean up pages before printing.",
+    title: "Upload Anything",
+    subtitle: "PDF, Word, photos & scans",
+    iconBg: "bg-[#007AFF]/12 text-[#007AFF]",
   },
   {
     icon: Sparkles,
-    title: "Built-in editor",
-    body: "Crop, rotate, auto-enhance and convert images to print-ready pages in a few taps.",
+    title: "Auto-Enhance",
+    subtitle: "Crop, rotate & sharpen text",
+    iconBg: "bg-[#5856D6]/12 text-[#5856D6]",
   },
   {
     icon: BadgeIndianRupee,
-    title: "Live pricing",
-    body: "Every setting updates the price instantly. No surprises at the counter.",
+    title: "Exact ₹ Price",
+    subtitle: "Live cost before you print",
+    iconBg: "bg-[#34C759]/12 text-[#34C759]",
   },
   {
-    icon: Clock,
-    title: "Live job status",
-    body: "Watch your job move from queue to printing and collect it with your token.",
+    icon: Ticket,
+    title: "Token Pickup",
+    subtitle: "Track Queued → Ready live",
+    iconBg: "bg-[#FF9500]/12 text-[#FF9500]",
   },
-];
+] as const;
 
 const steps = [
-  { icon: Store, title: "Enter shop PIN", body: "Get the 4-digit PIN from the shop counter." },
-  { icon: Upload, title: "Upload documents", body: "Pick files, camera scans or gallery images." },
-  {
-    icon: Printer,
-    title: "Choose settings",
-    body: "Paper, copies, colour, sides — price updates live.",
-  },
-  { icon: Wallet, title: "Pay & collect", body: "Pay cash at the counter and track your token." },
-];
-
-const benefits = [
-  {
-    icon: Clock,
-    title: "Fast delivery",
-    body: "Most jobs are printed within 10 minutes of submission.",
-  },
-  {
-    icon: BadgeIndianRupee,
-    title: "Affordable pricing",
-    body: "Transparent per-page rates set by your shop.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Secure printing",
-    body: "Files are tied to one job and one shop only.",
-  },
-  {
-    icon: Lock,
-    title: "Privacy first",
-    body: "Documents are removed automatically after printing.",
-  },
-  {
-    icon: Smartphone,
-    title: "Responsive printing",
-    body: "Works the same on phone, tablet and desktop.",
-  },
-  {
-    icon: Headphones,
-    title: "Real support",
-    body: "Shop staff and Ibrahim Labs support are one tap away.",
-  },
-];
-
-const reviews = [
-  {
-    name: "Anitha R.",
-    role: "Student, Kurnool",
-    body: "I printed my project at the shop next door without moving files to a pen drive. Took a minute.",
-  },
-  {
-    name: "Mahesh K.",
-    role: "Shop owner, Nandyal",
-    body: "Customers now send jobs themselves. My queue is organised and billing errors are gone.",
-  },
-  {
-    name: "Farhan S.",
-    role: "Meeseva operator",
-    body: "The live price and token system stopped every argument at my counter. Clean and simple.",
-  },
-];
+  { icon: Store, title: "Enter shop PIN", body: "Get the 4-digit PIN displayed at the shop counter." },
+  { icon: Upload, title: "Upload documents", body: "Pick PDFs, Word files, camera scans or gallery photos." },
+  { icon: Printer, title: "Choose settings", body: "Paper, copies, colour, duplex — price updates live." },
+  { icon: Wallet, title: "Pay & collect", body: "Pay at the counter and collect using your token pass." },
+] as const;
 
 const faqs = [
   {
@@ -190,280 +127,246 @@ const faqs = [
   },
 ];
 
-function Section({
-  children,
-  className,
-  id,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  id?: string;
-}) {
+function AppleWalletTokenVisual() {
   return (
-    <section
-      id={id}
-      className={cn("mx-auto w-full max-w-6xl px-4 py-12 md:px-8 md:py-16", className)}
-    >
-      {children}
-    </section>
-  );
-}
+    <div className="relative mx-auto flex w-full max-w-[340px] items-center justify-center py-2">
+      {/* Crisp Printed Document Sheets behind iPhone */}
+      <div
+        aria-hidden="true"
+        className="absolute -right-2 top-8 hidden h-[220px] w-[156px] rotate-6 rounded-2xl border border-white/15 bg-white/95 p-4 shadow-2xl sm:block"
+      >
+        <div className="h-2.5 w-16 rounded-full bg-[#1D1D1F]/80" />
+        <div className="mt-3 space-y-2">
+          <div className="h-1.5 w-full rounded-full bg-[#E5E5EA]" />
+          <div className="h-1.5 w-5/6 rounded-full bg-[#E5E5EA]" />
+          <div className="h-1.5 w-4/6 rounded-full bg-[#E5E5EA]" />
+        </div>
+        <div className="mt-5 grid grid-cols-2 gap-2">
+          <div className="h-12 rounded-lg bg-[#007AFF]/12" />
+          <div className="h-12 rounded-lg bg-[#F2F2F7]" />
+        </div>
+        <div className="mt-5 flex items-center justify-between border-t border-[#E5E5EA] pt-2">
+          <span className="text-[9px] font-bold text-[#6E6E73]">A4 · DUPLEX</span>
+          <span className="tabular-nums text-[9px] font-bold text-[#34C759]">READY</span>
+        </div>
+      </div>
 
-function SectionHeading({
-  eyebrow,
-  title: heading,
-  body,
-}: {
-  eyebrow: string;
-  title: string;
-  body?: string;
-}) {
-  return (
-    <div className="mx-auto max-w-2xl text-center">
-      <span className="inline-flex items-center gap-2 rounded-full bg-primary-soft px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-primary">
-        {eyebrow}
-      </span>
-      <h2 className="mt-4 text-3xl font-extrabold md:text-4xl">{heading}</h2>
-      {body && <p className="mt-3 text-base leading-relaxed text-muted-foreground">{body}</p>}
+      {/* Matte iPhone Frame with Smart Print Wallet Pass */}
+      <div className="relative z-10 w-[248px] rounded-[36px] border border-white/15 bg-[#121214] p-2.5 shadow-[0_24px_60px_rgba(0,0,0,0.55)]">
+        {/* Dynamic Island */}
+        <div className="mx-auto mb-2.5 h-4 w-20 rounded-full bg-black" />
+
+        {/* Wallet Pass Card */}
+        <div className="rounded-[22px] bg-[#1C1C1E] p-4 text-white ring-1 ring-white/10">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="flex size-7 items-center justify-center rounded-lg bg-[#0A84FF] text-white">
+                <Printer className="size-3.5" />
+              </span>
+              <span className="text-xs font-semibold tracking-tight text-white/90">Smart Print</span>
+            </div>
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#34C759]/20 px-2 py-0.5 text-[10px] font-semibold text-[#34C759]">
+              <CheckCircle2 className="size-3" /> Ready
+            </span>
+          </div>
+
+          <div className="mt-4">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-white/50">
+              Pickup Token
+            </p>
+            <p className="tabular-nums mt-0.5 text-3xl font-bold tracking-tight text-white">
+              A8K2
+            </p>
+            <p className="mt-0.5 text-xs font-medium text-[#34C759]">Ready for Pickup</p>
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-2 border-t border-white/10 pt-3">
+            <div>
+              <p className="text-[10px] text-white/50">Print Spec</p>
+              <p className="text-xs font-semibold text-white">A4 Duplex</p>
+            </div>
+            <div className="text-right">
+              <p className="text-[10px] text-white/50">Total</p>
+              <p className="tabular-nums text-xs font-bold text-[#0A84FF]">₹18.00</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Home Indicator */}
+        <div className="mx-auto mt-3 h-1 w-20 rounded-full bg-white/25" />
+      </div>
     </div>
   );
 }
 
 function HomePage() {
   return (
-    <div>
-      <Section className="pt-8 md:pt-14">
-        <div className="grid items-center gap-10 md:grid-cols-2">
-            <div>
-              <div className="flex items-center gap-2.5 md:hidden">
-                <LogoMark className="size-11" />
-                <div>
-                  <p className="text-lg font-extrabold leading-none">Shop OS</p>
-                  <p className="text-xs font-medium text-muted-foreground">by Ibrahim Labs</p>
-                </div>
-              </div>
-              <h1 className="mt-6 text-[2.6rem] font-extrabold leading-[1.05] md:mt-0 md:text-6xl">
-                Print anything from <span className="text-gradient">your phone</span>
-              </h1>
-              <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground md:text-lg">
-                Smart Print. Simple Workflow. Better Business. Send documents straight to your local
-                print shop, set exactly how you want them printed, and pay at the counter.
-              </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Button asChild variant="hero" size="xl" className="w-full sm:w-auto">
-                  <Link to="/print">
-                    <Printer />
-                    Print Documents
-                  </Link>
-                </Button>
-                <Button asChild variant="glass" size="xl" className="w-full sm:w-auto">
-                  <a href="#support">
-                    <Headphones />
-                    Support
-                  </a>
-                </Button>
-              </div>
-              <dl className="mt-9 grid max-w-md grid-cols-3 gap-3">
-                {[
-                  { k: "Under 1 min", v: "to send a job" },
-                  { k: "8 formats", v: "supported" },
-                  { k: "Live", v: "price & status" },
-                ].map((item) => (
-                  <div key={item.k} className="surface-card px-3 py-3.5 text-center">
-                    <dt className="text-sm font-extrabold">{item.k}</dt>
-                    <dd className="mt-0.5 text-[11px] text-muted-foreground">{item.v}</dd>
-                  </div>
-                ))}
-              </dl>
-        </div>
+    <div className="mx-auto w-full max-w-6xl px-4 pt-4 md:px-6 md:pt-6">
+      {/* 1. Dark Obsidian Hero Bento Card */}
+      <section className="overflow-hidden rounded-[24px] bg-[#1D1D1F] px-6 py-8 text-white shadow-[0_20px_50px_rgba(0,0,0,0.12)] md:px-12 md:py-12">
+        <div className="grid items-center gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <h1 className="text-4xl font-bold leading-[1.06] tracking-tight text-white sm:text-5xl lg:text-[56px]">
+              Skip the queue.
+              <br />
+              <span className="text-[#0A84FF]">Print in seconds.</span>
+            </h1>
 
-          <div className="relative">
-            <div className="absolute inset-8 -z-10 rounded-full bg-primary/20 blur-3xl" />
-            <img
-              src={heroImage}
-              alt="A phone sending documents to a print shop printer"
-              width={900}
-              height={756}
-              className="mx-auto w-full max-w-[520px]"
-            />
-    </div>
-        </div >
-      </Section >
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-[#A1A1A6] md:text-lg">
+              No WhatsApp forwards. No waiting at the counter. Customize your pages, see the exact ₹
+              price, and collect with your token.
+            </p>
 
-      <Section>
-        <SectionHeading
-          eyebrow="Features"
-          title="Everything the counter needs"
-          body="A complete printing workflow designed for print shops, Meeseva, CSC centres and internet cafes."
-        />
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {features.map((f, i) => (
-            <motion.article
-              key={f.title}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.45, delay: i * 0.06 }}
-              className="surface-card p-6 transition-all hover:-translate-y-1 hover:shadow-float"
-            >
-              <span className="gradient-primary inline-flex size-12 items-center justify-center rounded-2xl text-primary-foreground shadow-glow">
-                <f.icon className="size-6" />
-              </span>
-              <h3 className="mt-4 text-lg font-bold">{f.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.body}</p>
-            </motion.article>
-          ))}
-        </div>
-      </Section>
-
-      <Section>
-        <SectionHeading eyebrow="How it works" title="Four steps, one minute" />
-        <div className="mt-10 grid gap-4 md:grid-cols-4">
-          {steps.map((s, i) => (
-            <div key={s.title} className="surface-card relative overflow-hidden p-6">
-              <span className="absolute right-4 top-3 text-5xl font-extrabold text-primary/10">
-                {i + 1}
-              </span>
-              <span className="inline-flex size-12 items-center justify-center rounded-2xl bg-primary-soft text-primary">
-                <s.icon className="size-6" />
-              </span>
-              <h3 className="mt-4 text-base font-bold">{s.title}</h3>
-              <p className="mt-1.5 text-sm text-muted-foreground">{s.body}</p>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Link
+                to="/print"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#0A84FF] px-7 py-3 text-sm font-semibold text-white transition-all hover:bg-[#007AFF] active:scale-[0.98]"
+              >
+                <Printer className="size-4" />
+                Start Printing
+              </Link>
+              <a
+                href="#how-it-works"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-white/15 bg-white/10 px-6 py-3 text-sm font-semibold text-white/90 backdrop-blur-md transition-colors hover:bg-white/15"
+              >
+                How it works
+                <ArrowRight className="size-4" />
+              </a>
             </div>
-          ))}
-        </div>
-        <div className="mt-8 flex justify-center">
-          <Button asChild variant="hero" size="lg">
-            <Link to="/print">
-              Start printing
-              <ArrowRight />
-            </Link>
-          </Button>
-        </div>
-      </Section>
+          </div>
 
-      <Section>
-        <SectionHeading eyebrow="Benefits" title="Why choose Shop OS" />
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {benefits.map((b) => (
-            <div key={b.title} className="surface-card flex gap-4 p-5">
-              <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary">
-                <b.icon className="size-5" />
-              </span>
-              <div>
-                <h3 className="text-base font-bold">{b.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{b.body}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      <Section>
-        <div className="surface-card overflow-hidden p-8 md:p-12">
-          <div className="grid gap-8 md:grid-cols-[1.1fr_1fr] md:items-center">
-            <div>
-              <SectionHeading
-                eyebrow="For business"
-                title="Run your shop on Shop OS"
-                body="Operators get a realtime print centre, printer management, tools and reports. Owners get subscriptions, pricing control and analytics."
-              />
-            </div>
-            <ul className="grid gap-3">
-              {[
-                "Permanent 4-digit shop PIN for customers",
-                "Realtime job queue with auto-print modes",
-                "Printer status, paper and ink monitoring",
-                "Daily, weekly and monthly revenue reports",
-              ].map((item) => (
-                <li key={item} className="glass flex items-center gap-3 rounded-3xl px-4 py-3.5">
-                  <FileText className="size-5 shrink-0 text-primary" />
-                  <span className="text-sm font-medium">{item}</span>
-                </li>
-              ))}
-            </ul>
+          <div className="lg:col-span-5">
+            <AppleWalletTokenVisual />
           </div>
         </div>
-      </Section>
+      </section>
 
-      <Section>
-        <SectionHeading eyebrow="Reviews" title="Loved at the counter" />
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
-          {reviews.map((r) => (
-            <figure key={r.name} className="surface-card p-6">
-              <blockquote className="text-sm leading-relaxed">“{r.body}”</blockquote>
-              <figcaption className="mt-5 flex items-center gap-3">
-                <span className="gradient-primary flex size-10 items-center justify-center rounded-2xl text-sm font-bold text-primary-foreground">
-                  {r.name.charAt(0)}
-                </span>
-                <span>
-                  <span className="block text-sm font-bold">{r.name}</span>
-                  <span className="block text-xs text-muted-foreground">{r.role}</span>
-                </span>
-              </figcaption>
-            </figure>
-          ))}
+      {/* 2. Scannable 4-Card Semantic Bento Grid */}
+      <section aria-label="Core capabilities" className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {bentoFeatures.map((item) => {
+          const Icon = item.icon;
+          return (
+            <article
+              key={item.title}
+              className="apple-card flex items-start gap-3.5 p-5 transition-transform duration-200 hover:-translate-y-0.5"
+            >
+              <span
+                className={cn(
+                  "flex size-10 shrink-0 items-center justify-center rounded-xl",
+                  item.iconBg,
+                )}
+              >
+                <Icon className="size-5" strokeWidth={2} />
+              </span>
+              <div className="min-w-0">
+                <h2 className="text-[15px] font-bold tracking-tight text-[#1D1D1F]">{item.title}</h2>
+                <p className="mt-0.5 text-[13px] leading-snug text-[#6E6E73]">{item.subtitle}</p>
+              </div>
+            </article>
+          );
+        })}
+      </section>
+
+      {/* 3. How It Works */}
+      <section id="how-it-works" className="mt-12 md:mt-16">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#8E8E93]">
+              Workflow
+            </p>
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#1D1D1F] md:text-3xl">
+              Four steps, one minute
+            </h2>
+          </div>
+          <Link
+            to="/print"
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#007AFF] hover:underline"
+          >
+            Open print flow <ArrowRight className="size-4" />
+          </Link>
         </div>
-      </Section>
 
-      <Section id="faq">
-        <SectionHeading eyebrow="FAQ" title="Questions, answered" />
-        <div className="surface-card mx-auto mt-8 max-w-3xl px-5 py-2">
-          <Accordion type="single" collapsible>
-            {faqs.map((f) => (
-              <AccordionItem key={f.q} value={f.q} className="border-border/60">
-                <AccordionTrigger className="text-left text-base font-bold hover:no-underline">
-                  {f.q}
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {steps.map((step, idx) => {
+            const Icon = step.icon;
+            return (
+              <div key={step.title} className="apple-card p-5">
+                <div className="flex items-center justify-between">
+                  <span className="flex size-9 items-center justify-center rounded-xl bg-[#007AFF]/10 text-[#007AFF]">
+                    <Icon className="size-4" />
+                  </span>
+                  <span className="tabular-nums text-xs font-bold text-[#8E8E93]">0{idx + 1}</span>
+                </div>
+                <h3 className="mt-3.5 text-[15px] font-bold text-[#1D1D1F]">{step.title}</h3>
+                <p className="mt-1 text-[13px] leading-relaxed text-[#6E6E73]">{step.body}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 4. FAQ & Support */}
+      <section id="support" className="mt-12 grid gap-4 md:mt-16 lg:grid-cols-12">
+        <div className="apple-card p-6 lg:col-span-7">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#8E8E93]">FAQ</p>
+          <h2 className="mt-1 text-xl font-bold tracking-tight text-[#1D1D1F]">Common questions</h2>
+          <Accordion type="single" collapsible className="mt-3 divide-y divide-[#E5E5EA]">
+            {faqs.map((faq, idx) => (
+              <AccordionItem key={faq.q} value={`faq-${idx}`} className="border-none">
+                <AccordionTrigger className="py-3.5 text-left text-sm font-semibold text-[#1D1D1F] hover:no-underline">
+                  {faq.q}
                 </AccordionTrigger>
-                <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
-                  {f.a}
+                <AccordionContent className="pb-3.5 text-[13px] leading-relaxed text-[#6E6E73]">
+                  {faq.a}
                 </AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>
         </div>
-      </Section>
 
-      <Section id="support">
-        <div className="surface-card grid gap-6 p-8 md:grid-cols-2 md:p-12">
+        <div className="apple-card flex flex-col justify-between p-6 lg:col-span-5">
           <div>
-            <SectionHeading eyebrow="Support" title="We're here to help" />
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#8E8E93]">
+              Counter Support
+            </p>
+            <h2 className="mt-1 text-xl font-bold tracking-tight text-[#1D1D1F]">
+              Need help with a print job?
+            </h2>
+            <p className="mt-2 text-[13px] leading-relaxed text-[#6E6E73]">
+              Reach our support desk for shop onboarding, printer setup, or token assistance.
+            </p>
           </div>
-          <div className="grid gap-3">
+
+          <div className="mt-6 space-y-2.5">
             <a
               href="tel:+919000000000"
-              className="glass flex items-center gap-4 rounded-3xl px-5 py-4 transition-all hover:-translate-y-0.5 hover:shadow-float"
+              className="flex min-h-[44px] items-center gap-3 rounded-2xl bg-[#F2F2F7] px-4 py-3 text-sm font-semibold text-[#1D1D1F] transition-colors hover:bg-[#E5E5EA]/70"
             >
-              <Phone className="size-5 text-primary" />
-              <span>
-                <span className="block text-sm font-bold">Call support</span>
-                <span className="block text-xs text-muted-foreground">+91 90000 00000</span>
-              </span>
+              <Phone className="size-4 text-[#007AFF]" />
+              +91 90000 00000
             </a>
             <a
-              href="mailto:support@ibrahimlabs.dev"
-              className="glass flex items-center gap-4 rounded-3xl px-5 py-4 transition-all hover:-translate-y-0.5 hover:shadow-float"
+              href="#support"
+              className="flex min-h-[44px] items-center gap-3 rounded-2xl bg-[#F2F2F7] px-4 py-3 text-sm font-semibold text-[#1D1D1F] transition-colors hover:bg-[#E5E5EA]/70"
             >
-              <MessageCircle className="size-5 text-primary" />
-              <span>
-                <span className="block text-sm font-bold">Email us</span>
-                <span className="block text-xs text-muted-foreground">support@ibrahimlabs.dev</span>
-              </span>
+              <MessageCircle className="size-4 text-[#34C759]" />
+              WhatsApp & Shop Helpdesk
             </a>
+            <Link
+              to="/auth"
+              className="flex min-h-[44px] items-center gap-3 rounded-2xl bg-[#007AFF]/10 px-4 py-3 text-sm font-semibold text-[#007AFF] transition-colors hover:bg-[#007AFF]/15"
+            >
+              <Headphones className="size-4" />
+              Shop Owner & Operator Sign In
+            </Link>
           </div>
         </div>
-      </Section>
+      </section>
 
-      <footer className="mx-auto w-full max-w-6xl px-4 pb-8 md:px-8">
-        <div className="glass flex flex-col items-center gap-3 rounded-4xl px-6 py-7 text-center">
-          <LogoMark className="size-10" />
-          <p className="text-sm font-bold">Shop OS</p>
-          <p className="text-xs text-muted-foreground">
-            Smart Print. Simple Workflow. Better Business.
-          </p>
-          <p className="mt-2 text-xs font-semibold text-muted-foreground">Built by Ibrahim Labs</p>
-        </div>
+      {/* 5. Minimal Apple Footer */}
+      <footer className="mt-12 border-t border-[#E5E5EA] py-6 text-center text-xs font-medium text-[#8E8E93]">
+        Smart Print · Built for local print shops, Meeseva & CSC centres · Ibrahim Labs
       </footer>
-    </div >
+    </div>
   );
 }

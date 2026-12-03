@@ -1,19 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion } from "motion/react";
 import {
-  Activity,
+  AlertTriangle,
   Bell,
   CheckCircle2,
   Clock,
   IndianRupee,
   ListChecks,
-  Printer,
-  Wrench,
 } from "lucide-react";
 
 import { JobCard } from "@/components/operator/job-card";
 import { OperatorHeader } from "@/components/shell/operator-shell";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatINR } from "@/lib/print/pricing";
 import { useOperator } from "@/lib/operator/store";
@@ -69,163 +65,282 @@ function OperatorDashboard() {
   const offline = printers.filter((p) => p.state === "offline");
 
   const stats = [
-    { label: "Today's jobs", value: String(todays.length), icon: ListChecks },
-    { label: "Pending", value: String(pending.length), icon: Clock },
-    { label: "Completed today", value: String(completed.length), icon: CheckCircle2 },
-    { label: "Today's revenue", value: formatINR(revenue), icon: IndianRupee },
+    {
+      label: "Today's jobs",
+      value: String(todays.length),
+      icon: ListChecks,
+      iconTone: "bg-[#007AFF]/12 text-[#007AFF]",
+    },
+    {
+      label: "Pending",
+      value: String(pending.length),
+      icon: Clock,
+      iconTone: "bg-[#FF9500]/14 text-[#FF9500]",
+    },
+    {
+      label: "Completed today",
+      value: String(completed.length),
+      icon: CheckCircle2,
+      iconTone: "bg-[#34C759]/14 text-[#248A3D]",
+    },
+    {
+      label: "Today's revenue",
+      value: formatINR(revenue),
+      icon: IndianRupee,
+      iconTone: "bg-[#5856D6]/12 text-[#5856D6]",
+    },
   ];
 
   const notifications = [
     ...(unpaid > 0
-      ? [{ id: "unpaid", text: `${unpaid} job${unpaid > 1 ? "s" : ""} awaiting payment` }]
+      ? [
+          {
+            id: "unpaid",
+            text: `${unpaid} job${unpaid > 1 ? "s" : ""} awaiting payment`,
+            tone: "info" as const,
+          },
+        ]
       : []),
-    ...lowSupplies.map((p) => ({ id: `low-${p.id}`, text: `${p.name} is low on paper or toner` })),
-    ...offline.map((p) => ({ id: `off-${p.id}`, text: `${p.name} is offline` })),
+    ...lowSupplies.map((p) => ({
+      id: `low-${p.id}`,
+      text: `${p.name} is low on ${p.tonerLevel < 20 ? `toner (${p.tonerLevel}%)` : `paper (${p.paperLevel}%)`}`,
+      tone: "warning" as const,
+    })),
+    ...offline.map((p) => ({
+      id: `off-${p.id}`,
+      text: `${p.name} is offline`,
+      tone: "warning" as const,
+    })),
   ];
 
-  const quickActions = [
-    { to: "/operator/jobs", label: "Print Centre", icon: Printer },
-    { to: "/operator/printers", label: "Printers", icon: Activity },
-    { to: "/operator/tools", label: "Tools", icon: Wrench },
-  ] as const;
-
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 pt-6 md:px-8 md:pt-10">
+    <div className="mx-auto w-full max-w-6xl px-4 pt-5 md:px-8 md:pt-8">
       <OperatorHeader
         title="Today at the counter"
         subtitle="Live queue, revenue and printer health"
+        showToolbar
       />
 
+      {/* 4-up KPI Summary Strip */}
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {loading
           ? Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-[104px] rounded-4xl" />
+              <Skeleton key={i} className="h-[108px] rounded-[20px]" />
             ))
-          : stats.map(({ label, value, icon: Icon }, i) => (
-              <motion.div
-                key={label}
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.06 }}
-                className="glass rounded-4xl p-4 shadow-soft"
-              >
-                <Icon className="size-5 text-primary" />
-                <p className="mt-3 text-xl font-extrabold tracking-tight md:text-2xl">{value}</p>
-                <p className="text-xs font-semibold text-muted-foreground">{label}</p>
-              </motion.div>
+          : stats.map(({ label, value, icon: Icon, iconTone }) => (
+              <div key={label} className="apple-card p-4 md:p-5">
+                <span
+                  className={cn(
+                    "inline-flex size-9 items-center justify-center rounded-xl",
+                    iconTone,
+                  )}
+                >
+                  <Icon className="size-4.5" strokeWidth={2.1} />
+                </span>
+                <p className="tabular-nums mt-3 text-2xl font-bold tracking-tight text-[#1D1D1F]">
+                  {value}
+                </p>
+                <p className="text-xs font-medium text-[#6E6E73]">{label}</p>
+              </div>
             ))}
       </div>
 
-      <div className="mt-4 grid gap-3 lg:grid-cols-3">
-        <section className="glass rounded-4xl p-5 shadow-soft lg:col-span-2">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
-            Printer status
-          </h2>
-          <div className="mt-3 space-y-2">
-            {printers.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                No printers added yet.{" "}
-                <Link to="/operator/printers" className="font-semibold text-primary">
-                  Add one
-                </Link>
-                .
-              </p>
-            ) : (
-              printers.map((p) => (
-                <div
-                  key={p.id}
-                  className="flex items-center justify-between gap-3 rounded-3xl bg-card/70 px-4 py-3"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-bold">{p.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      Paper {p.paperLevel}% · Toner {p.tonerLevel}%
-                    </p>
-                  </div>
-                  <Badge
-                    className={cn(
-                      "border-transparent capitalize",
-                      p.state === "offline"
-                        ? "bg-muted text-muted-foreground"
-                        : p.state === "error"
-                          ? "bg-destructive/15 text-destructive"
-                          : "bg-emerald-500/15 text-emerald-600",
-                    )}
-                  >
-                    {p.state}
-                  </Badge>
-                </div>
-              ))
-            )}
-          </div>
-        </section>
-
-        <section className="glass rounded-4xl p-5 shadow-soft">
-          <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-muted-foreground">
-            <Bell className="size-4" /> Notifications
-          </h2>
-          <div className="mt-3 space-y-2">
-            {notifications.length === 0 ? (
-              <p className="text-sm text-muted-foreground">All clear. Nothing needs attention.</p>
-            ) : (
-              notifications.map((n) => (
-                <p
-                  key={n.id}
-                  className="rounded-3xl bg-primary-soft/60 px-4 py-3 text-xs font-semibold"
-                >
-                  {n.text}
-                </p>
-              ))
-            )}
-          </div>
-        </section>
-      </div>
-
-      <div className="mt-4 grid gap-2 sm:grid-cols-3">
-        {quickActions.map(({ to, label, icon: Icon }) => (
-          <Link
-            key={to}
-            to={to}
-            className="glass flex items-center gap-3 rounded-4xl px-5 py-4 text-sm font-bold shadow-soft transition-transform active:scale-[0.98]"
-          >
-            <Icon className="size-5 text-primary" /> {label}
-          </Link>
-        ))}
-      </div>
-
-      <h2 className="mt-9 text-sm font-bold uppercase tracking-wider text-muted-foreground">
-        Live queue
-      </h2>
-      <div className="mt-3 space-y-3">
-        {loading ? (
-          <Skeleton className="h-40 rounded-4xl" />
-        ) : pending.length === 0 ? (
-          <p className="glass rounded-4xl p-6 text-sm text-muted-foreground">
-            No active jobs. New customer uploads land here instantly.
-          </p>
-        ) : (
-          pending.slice(0, 5).map((job) => <JobCard key={job.id} job={job} />)
-        )}
-      </div>
-
-      <h2 className="mt-9 text-sm font-bold uppercase tracking-wider text-muted-foreground">
-        Recent activity
-      </h2>
-      <div className="glass mt-3 space-y-2 rounded-4xl p-5 shadow-soft">
-        {jobs.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nothing yet today.</p>
-        ) : (
-          jobs.slice(0, 6).map((j) => (
-            <div key={j.id} className="flex items-center justify-between gap-3 text-xs">
-              <span className="truncate font-semibold">
-                {j.token} · {j.customerName}
-              </span>
-              <span className="shrink-0 text-muted-foreground">
-                {statusLabel[j.status]} · {timeAgo(j.createdAt)}
+      {/* Asymmetric 62/38 Two-Column Operational Workspace */}
+      <div className="mt-6 grid gap-5 lg:grid-cols-[1.62fr_1fr] lg:items-start">
+        {/* Left Primary Column: LIVE QUEUE */}
+        <section aria-label="Live queue">
+          <div className="mb-3 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[#8E8E93]">
+                Live Queue
+              </h2>
+              <span className="tabular-nums rounded-full bg-[#007AFF]/12 px-2 py-0.5 text-[11px] font-bold text-[#007AFF]">
+                {pending.length}
               </span>
             </div>
-          ))
-        )}
+            <Link
+              to="/operator/jobs"
+              className="text-xs font-semibold text-[#007AFF] hover:underline"
+            >
+              View all jobs
+            </Link>
+          </div>
+
+          <div className="space-y-3">
+            {loading ? (
+              <Skeleton className="h-44 rounded-[20px]" />
+            ) : pending.length === 0 ? (
+              <div className="apple-card p-8 text-center">
+                <p className="text-sm font-semibold text-[#1D1D1F]">All caught up</p>
+                <p className="mt-1 text-xs text-[#6E6E73]">
+                  New customer print uploads appear here instantly.
+                </p>
+              </div>
+            ) : (
+              pending.slice(0, 5).map((job) => <JobCard key={job.id} job={job} />)
+            )}
+          </div>
+        </section>
+
+        {/* Right Secondary Column: PRINTER STATUS + NOTIFICATIONS */}
+        <aside className="space-y-5">
+          {/* Printer Status: Apple Inset Grouped List */}
+          <section>
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[#8E8E93]">
+                Printer Status
+              </h2>
+              <Link
+                to="/operator/printers"
+                className="text-xs font-semibold text-[#007AFF] hover:underline"
+              >
+                Manage
+              </Link>
+            </div>
+
+            <div className="apple-card divide-y divide-[#E5E5EA] overflow-hidden">
+              {printers.length === 0 ? (
+                <div className="p-5 text-xs text-[#6E6E73]">
+                  No printers added yet.{" "}
+                  <Link to="/operator/printers" className="font-semibold text-[#007AFF]">
+                    Add one
+                  </Link>
+                  .
+                </div>
+              ) : (
+                printers.map((p) => {
+                  const lowToner = p.tonerLevel < 20;
+                  const lowPaper = p.paperLevel < 20;
+                  return (
+                    <div key={p.id} className="p-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="truncate text-[14px] font-semibold text-[#1D1D1F]">
+                          {p.name}
+                        </p>
+                        <span
+                          className={cn(
+                            "shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize",
+                            p.state === "offline"
+                              ? "bg-[#F2F2F7] text-[#8E8E93]"
+                              : p.state === "error"
+                                ? "bg-[#FF3B30]/12 text-[#FF3B30]"
+                                : "bg-[#34C759]/14 text-[#248A3D]",
+                          )}
+                        >
+                          {p.state}
+                        </span>
+                      </div>
+
+                      {/* Subtle Paper & Toner Bars */}
+                      <div className="mt-3 grid grid-cols-2 gap-3 text-[11px]">
+                        <div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-[#6E6E73]">Paper</span>
+                            <span
+                              className={cn(
+                                "tabular-nums font-semibold",
+                                lowPaper ? "text-[#FF9500]" : "text-[#1D1D1F]",
+                              )}
+                            >
+                              {p.paperLevel}%
+                            </span>
+                          </div>
+                          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#F2F2F7]">
+                            <div
+                              className={cn(
+                                "h-full rounded-full",
+                                lowPaper ? "bg-[#FF9500]" : "bg-[#007AFF]",
+                              )}
+                              style={{ width: `${Math.min(100, Math.max(0, p.paperLevel))}%` }}
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-[#6E6E73]">Toner</span>
+                            <span
+                              className={cn(
+                                "tabular-nums font-semibold",
+                                lowToner ? "text-[#FF9500]" : "text-[#1D1D1F]",
+                              )}
+                            >
+                              {p.tonerLevel}%
+                            </span>
+                          </div>
+                          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#F2F2F7]">
+                            <div
+                              className={cn(
+                                "h-full rounded-full",
+                                lowToner ? "bg-[#FF9500]" : "bg-[#34C759]",
+                              )}
+                              style={{ width: `${Math.min(100, Math.max(0, p.tonerLevel))}%` }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </section>
+
+          {/* Notifications */}
+          <section>
+            <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-[#8E8E93]">
+              Notifications
+            </h2>
+            <div className="apple-card divide-y divide-[#E5E5EA] overflow-hidden">
+              {notifications.length === 0 ? (
+                <p className="p-4 text-xs text-[#6E6E73]">All clear. Nothing needs attention.</p>
+              ) : (
+                notifications.map((n) => (
+                  <div key={n.id} className="flex items-center gap-3 p-3.5">
+                    <span
+                      className={cn(
+                        "flex size-8 shrink-0 items-center justify-center rounded-xl",
+                        n.tone === "warning"
+                          ? "bg-[#FF9500]/14 text-[#FF9500]"
+                          : "bg-[#007AFF]/12 text-[#007AFF]",
+                      )}
+                    >
+                      {n.tone === "warning" ? (
+                        <AlertTriangle className="size-4" />
+                      ) : (
+                        <Bell className="size-4" />
+                      )}
+                    </span>
+                    <p className="text-xs font-semibold text-[#1D1D1F]">{n.text}</p>
+                  </div>
+                ))
+              )}
+            </div>
+          </section>
+
+          {/* Recent Activity */}
+          <section>
+            <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-[#8E8E93]">
+              Recent Activity
+            </h2>
+            <div className="apple-card divide-y divide-[#E5E5EA] overflow-hidden">
+              {jobs.length === 0 ? (
+                <p className="p-4 text-xs text-[#6E6E73]">Nothing yet today.</p>
+              ) : (
+                jobs.slice(0, 5).map((j) => (
+                  <div key={j.id} className="flex items-center justify-between gap-3 px-4 py-3 text-xs">
+                    <span className="truncate font-semibold text-[#1D1D1F]">
+                      {j.token} · {j.customerName}
+                    </span>
+                    <span className="tabular-nums shrink-0 text-[#6E6E73]">
+                      {statusLabel[j.status]} · {timeAgo(j.createdAt)}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          </section>
+        </aside>
       </div>
     </div>
   );
