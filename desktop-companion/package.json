@@ -20,9 +20,9 @@
     "rcedit": "^5.0.2"
   },
   "build": {
-    "appId": "com.printhub.companion.clipboard",
-    "productName": "Print Hub Companion",
-    "copyright": "Copyright © 2026 Print Hub",
+    "appId": "com.skipprint.companion.clipboard",
+    "productName": "SkipPrint Companion",
+    "copyright": "Copyright © 2026 SkipPrint",
     "afterPack": "./scripts/patch-exe-metadata.js",
     "directories": {
       "output": "dist"

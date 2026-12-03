@@ -8,9 +8,9 @@ import { planLabel, stateLabel } from "@/lib/admin/types";
 import { formatINR } from "@/lib/print/pricing";
 import { cn } from "@/lib/utils";
 
-const title = "Network overview — Shop OS admin";
+const title = "Network overview — SkipPrint admin";
 const description =
-  "Monitor every connected print shop: MRR, live job volume, printer fleet health and month-on-month revenue growth across the Shop OS network.";
+  "Monitor every connected print shop: MRR, live job volume, printer fleet health and month-on-month revenue growth across the SkipPrint network.";
 
 export const Route = createFileRoute("/admin/")({
   head: () => ({
@@ -45,7 +45,7 @@ function AdminOverview() {
     <div className="mx-auto w-full max-w-6xl px-4 pt-6 md:px-8 md:pt-10">
       <AdminHeader
         title="Network overview"
-        subtitle="Every shop running on Shop OS, in one place"
+        subtitle="Every shop running on SkipPrint, in one place"
       />
 
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">

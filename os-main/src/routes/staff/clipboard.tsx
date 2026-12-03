@@ -5,10 +5,10 @@ import { FloatingClipboardPortal } from "@/components/clipboard/FloatingClipboar
 export const Route = createFileRoute("/staff/clipboard")({
   head: () => ({
     meta: [
-      { title: "Floating Clipboard Manager — Staff Console — Print Hub" },
+      { title: "Floating Clipboard Manager — Staff Console — SkipPrint" },
       {
         name: "description",
-        content: "Access the Print Hub Floating Clipboard Manager Windows Companion.",
+        content: "Access the SkipPrint Floating Clipboard Manager Windows Companion.",
       },
     ],
   }),

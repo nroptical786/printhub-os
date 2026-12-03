@@ -200,7 +200,7 @@ export function AuthConsole({ role }: { role: AppRole }) {
           </div>
           <img
             src={illustration}
-            alt="Shop OS dashboard, printer, documents and cloud sync illustration"
+            alt="SkipPrint dashboard, printer, documents and cloud sync illustration"
             width={1024}
             height={1024}
             loading="lazy"

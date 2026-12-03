@@ -535,7 +535,7 @@ export function GovernmentServicesContainer({ className }: GovernmentServicesCon
         <Info className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
         <p>
           <strong>Official Government Link Integrity:</strong> All external links open verified
-          government websites (ending in .gov.in, .nic.in, or .org.in). Print Hub does not intercept
+          government websites (ending in .gov.in, .nic.in, or .org.in). SkipPrint does not intercept
           login credentials or citizen application data.
         </p>
       </footer>
@@ -550,24 +550,25 @@ function ComprehensiveServiceCard({
   service: GovServiceItem;
   onOpenDetails: () => void;
 }) {
-  const [logoFailed, setLogoFailed] = useState(false);
+  const isState = service.jurisdiction === "Telangana";
 
   return (
-    <div className="group relative flex flex-col justify-between rounded-3xl border border-border/70 bg-card p-5 shadow-2xs transition-colors duration-150 hover:border-emerald-500/40 hover:shadow-soft">
+    <div className="group relative flex flex-col justify-between rounded-[20px] border border-[#E5E5EA] bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-all duration-150 hover:border-[#007AFF]/40 hover:shadow-[0_6px_20px_rgba(0,0,0,0.06)] dark:border-white/10 dark:bg-[#1C1C1E]">
       <div>
         {/* Top of card */}
         <div className="flex items-start gap-3.5">
-          <div className="relative flex size-12 shrink-0 items-center justify-center rounded-2xl border border-border/60 bg-white p-1.5 shadow-2xs group-hover:border-emerald-500/30 transition-colors">
-            {!logoFailed ? (
-              <img
-                src={service.logoUrl}
-                alt={`${service.name} logo`}
-                className="size-full object-contain"
-                loading="lazy"
-                onError={() => setLogoFailed(true)}
-              />
+          <div
+            className={cn(
+              "relative flex size-11 shrink-0 items-center justify-center rounded-2xl transition-colors",
+              isState
+                ? "bg-[#34C759]/12 text-[#248A3D] dark:bg-[#30D158]/15 dark:text-[#30D158]"
+                : "bg-[#007AFF]/10 text-[#007AFF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]",
+            )}
+          >
+            {isState ? (
+              <Building2 className="size-5" strokeWidth={1.75} />
             ) : (
-              <Building2 className="size-6 text-muted-foreground" />
+              <ShieldCheck className="size-5" strokeWidth={1.75} />
             )}
           </div>
 
@@ -668,12 +669,19 @@ function ServiceDetailDialog({
       <DialogContent className="max-w-2xl rounded-3xl p-6 sm:p-7 max-h-[85vh] overflow-y-auto">
         <DialogHeader className="text-left space-y-2">
           <div className="flex items-start gap-3.5">
-            <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-border/60 bg-white p-2 shadow-2xs">
-              <img
-                src={service.logoUrl}
-                alt={`${service.name} logo`}
-                className="size-full object-contain"
-              />
+            <div
+              className={cn(
+                "flex size-12 shrink-0 items-center justify-center rounded-2xl",
+                service.jurisdiction === "Telangana"
+                  ? "bg-[#34C759]/12 text-[#248A3D] dark:bg-[#30D158]/15 dark:text-[#30D158]"
+                  : "bg-[#007AFF]/10 text-[#007AFF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]",
+              )}
+            >
+              {service.jurisdiction === "Telangana" ? (
+                <Building2 className="size-6" strokeWidth={1.75} />
+              ) : (
+                <ShieldCheck className="size-6" strokeWidth={1.75} />
+              )}
             </div>
             <div>
               <div className="flex items-center gap-2">

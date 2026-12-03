@@ -22,7 +22,7 @@ export const ensureDefaultAdmin = createServerFn({ method: "POST" }).handler(asy
     email: DEFAULT_ADMIN_EMAIL,
     password: DEFAULT_ADMIN_PASSWORD,
     email_confirm: true,
-    user_metadata: { full_name: "Shop OS Admin" },
+    user_metadata: { full_name: "SkipPrint Admin" },
   });
 
   let userId = created?.user?.id ?? null;
@@ -36,7 +36,7 @@ export const ensureDefaultAdmin = createServerFn({ method: "POST" }).handler(asy
 
   await supabaseAdmin
     .from("profiles")
-    .upsert({ id: userId, full_name: "Shop OS Admin", must_change_password: true });
+    .upsert({ id: userId, full_name: "SkipPrint Admin", must_change_password: true });
 
   await supabaseAdmin.from("user_roles").insert([
     { user_id: userId, role: "admin" },

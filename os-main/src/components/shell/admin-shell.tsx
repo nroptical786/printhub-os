@@ -42,7 +42,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/admin/clipboard");
 
   return (
-    <div className="min-h-screen bg-[#F5F5F7]">
+    <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] dark:bg-black dark:text-[#F5F5F7]">
       {/* Desktop Left Frosted Sidebar */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col border-r border-[#E5E5EA]/80 bg-[#FBFBFD]/85 backdrop-blur-2xl md:flex">
         <div className="flex h-full flex-col px-4 py-5">

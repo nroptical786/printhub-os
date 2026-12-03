@@ -23,7 +23,7 @@ import { formatINR } from "@/lib/print/pricing";
 export const Route = createFileRoute("/staff/")({
   head: () => ({
     meta: [
-      { title: "Staff Dashboard — Shop OS" },
+      { title: "Staff Dashboard — SkipPrint" },
       { name: "description", content: "Staff counter overview, live queue, and authorized tools." },
     ],
   }),

@@ -5,11 +5,11 @@ import { OperatorHeader } from "@/components/shell/operator-shell";
 export const Route = createFileRoute("/operator/clipboard")({
   head: () => ({
     meta: [
-      { title: "Floating Clipboard Manager — Special Features — Print Hub" },
+      { title: "Floating Clipboard Manager — Special Features — SkipPrint" },
       {
         name: "description",
         content:
-          "Download and manage the Print Hub Windows Desktop Companion & Floating Clipboard Manager.",
+          "Download and manage the SkipPrint Windows Desktop Companion & Floating Clipboard Manager.",
       },
     ],
   }),

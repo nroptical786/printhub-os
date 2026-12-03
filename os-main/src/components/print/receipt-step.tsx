@@ -36,7 +36,7 @@ export function ReceiptStep() {
 
   function downloadReceipt() {
     const body = [
-      "SHOP OS RECEIPT",
+      "SKIPPRINT RECEIPT",
       ...lines.map(([label, value]) => `${label}: ${value}`),
       `Total: ${formatINR(issued.total)}`,
       "Built by Ibrahim Labs",
@@ -51,10 +51,10 @@ export function ReceiptStep() {
   }
 
   async function shareReceipt() {
-    const text = `Shop OS job ${issued.jobNumber} · token ${issued.token} · ${formatINR(issued.total)}`;
+    const text = `SkipPrint job ${issued.jobNumber} · token ${issued.token} · ${formatINR(issued.total)}`;
     if (navigator.share) {
       try {
-        await navigator.share({ title: "Shop OS receipt", text });
+        await navigator.share({ title: "SkipPrint receipt", text });
         return;
       } catch {
         /* user dismissed */

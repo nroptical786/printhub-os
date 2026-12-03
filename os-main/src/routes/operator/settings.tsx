@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronRight, Laptop } from "lucide-react";
 
 import { AppleCard } from "@/components/apple-ui";
+import { AppearanceControl } from "@/components/apple-ui/appearance-control";
 import { OperatorHeader } from "@/components/shell/operator-shell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,7 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { formatINR, rates } from "@/lib/print/pricing";
 import { useOperator } from "@/lib/operator/store";
 
-const title = "Shop settings — Shop OS operator";
+const title = "Shop settings — SkipPrint operator";
 const description =
   "Configure your shop PIN, counter availability, turnaround time and the rate card used for live customer pricing.";
 
@@ -34,7 +35,9 @@ function OperatorSettings() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pt-6 md:px-8 md:pt-10 space-y-5">
-      <OperatorHeader title="Shop settings" subtitle="Availability, identity and rate card" />
+      <OperatorHeader title="Shop settings" subtitle="Availability, identity, appearance and rate card" />
+
+      <AppearanceControl />
 
       <AppleCard padding="md">
         <h2 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">

@@ -33,9 +33,9 @@ import { useOperator } from "@/lib/operator/store";
 import type { PrinterState } from "@/lib/operator/types";
 import { cn } from "@/lib/utils";
 
-const title = "Printer management — Shop OS operator";
+const title = "Printer management — SkipPrint operator";
 const description =
-  "Discover Windows printers via Print Hub Desktop Companion, save Color / Black & White / Both configurations, and manage default printers.";
+  "Discover Windows printers via SkipPrint Desktop Companion, save Color / Black & White / Both configurations, and manage default printers.";
 
 export const Route = createFileRoute("/operator/printers")({
   head: () => ({
@@ -206,7 +206,7 @@ function AddPrinterDialog({
         <DialogHeader>
           <DialogTitle>Add Detected Windows Printers</DialogTitle>
           <DialogDescription>
-            Select one or more real printers discovered by the Print Hub Desktop Companion and
+            Select one or more real printers discovered by the SkipPrint Desktop Companion and
             configure their printing modes.
           </DialogDescription>
         </DialogHeader>
@@ -234,7 +234,7 @@ function AddPrinterDialog({
           {detectedPrinters.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
               No local Windows printers detected yet. Make sure the{" "}
-              <strong className="text-foreground">Print Hub Desktop Companion</strong> is running
+              <strong className="text-foreground">SkipPrint Desktop Companion</strong> is running
               and signed in on this Windows PC, then click Refresh.
             </div>
           ) : (
@@ -593,7 +593,7 @@ function OperatorPrinters() {
             <p className="text-[#6E6E73]">
               {bridgeOnline
                 ? "Real local printer status and capabilities are synced live from your Windows PC."
-                : "Launch & sign in to the Print Hub Desktop Companion to discover and sync local Windows printers."}
+                : "Launch & sign in to the SkipPrint Desktop Companion to discover and sync local Windows printers."}
             </p>
           </div>
         </div>

@@ -15,7 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useOperator } from "@/lib/operator/store";
 import { statusFlow, statusLabel } from "@/lib/operator/types";
 
-const title = "Print Centre — Shop OS operator";
+const title = "Print Queue — SkipPrint operator";
 const description =
   "Realtime print queue: search, filter by status and date, select jobs in bulk and move them from queued to completed.";
 
@@ -84,7 +84,7 @@ function OperatorJobs() {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 pt-6 md:px-8 md:pt-10">
-      <OperatorHeader title="Print Centre" subtitle={`${jobs.length} jobs in the system`} />
+      <OperatorHeader title="Print Queue" subtitle={`${jobs.length} jobs in the system`} />
 
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
         <AppleSearchBar

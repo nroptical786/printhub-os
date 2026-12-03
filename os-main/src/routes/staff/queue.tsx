@@ -12,7 +12,7 @@ import { formatINR } from "@/lib/print/pricing";
 
 export const Route = createFileRoute("/staff/queue")({
   head: () => ({
-    meta: [{ title: "Print Queue — Staff — Shop OS" }],
+    meta: [{ title: "Print Queue — Staff — SkipPrint" }],
   }),
   component: StaffQueuePage,
 });

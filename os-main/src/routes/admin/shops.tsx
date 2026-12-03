@@ -22,7 +22,7 @@ import { planLabel, stateLabel, type PlanTier, type ShopState } from "@/lib/admi
 import { formatINR } from "@/lib/print/pricing";
 import { cn } from "@/lib/utils";
 
-const title = "Shop directory — Shop OS admin";
+const title = "Shop directory — SkipPrint admin";
 const description =
   "Search every connected print shop, change subscription tiers, suspend or reactivate accounts and review per-shop revenue at a glance.";
 
@@ -97,7 +97,7 @@ function CreateShopDialog() {
         <DialogHeader>
           <DialogTitle>Create Demo Print Shop</DialogTitle>
           <DialogDescription>
-            Add a new partner shop to the Shop OS network.
+            Add a new partner shop to the SkipPrint network.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3 py-2">

@@ -4,14 +4,15 @@ import { ChevronRight, KeyRound, Printer, Settings, ShieldHalf, Store } from "lu
 import { toast } from "sonner";
 
 import { AppleCard, AppleInsetList } from "@/components/apple-ui";
+import { AppearanceControl } from "@/components/apple-ui/appearance-control";
 import { LogoMark } from "@/components/brand/logo";
 import { OperatorHeader } from "@/components/shell/operator-shell";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 
-const title = "Operator profile — Shop OS";
+const title = "Operator profile — SkipPrint";
 const description =
-  "Shop OS operator profile: printers, shop settings, password change and session controls.";
+  "SkipPrint operator profile: printers, shop settings, password change and session controls.";
 
 export const Route = createFileRoute("/operator/profile")({
   head: () => ({
@@ -46,6 +47,8 @@ function OperatorProfile() {
           </p>
         </AppleCard>
       </motion.div>
+
+      <AppearanceControl />
 
       <AppleInsetList title="Management">
         <Link

@@ -5,7 +5,7 @@ import { AdminHeader } from "@/components/shell/admin-shell";
 export const Route = createFileRoute("/admin/clipboard")({
   head: () => ({
     meta: [
-      { title: "Floating Clipboard Manager — Master Admin — Print Hub" },
+      { title: "Floating Clipboard Manager — Master Admin — SkipPrint" },
       {
         name: "description",
         content: "Manage Floating Clipboard Manager Windows Desktop Companion & device licensing.",

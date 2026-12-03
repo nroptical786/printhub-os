@@ -16,7 +16,7 @@ import { useOperator } from "@/lib/operator/store";
 import { statusLabel } from "@/lib/operator/types";
 import { cn } from "@/lib/utils";
 
-const title = "Operator dashboard — Shop OS";
+const title = "Operator dashboard — SkipPrint";
 const description =
   "Live counter dashboard for print shops: today's jobs, pending and completed work, revenue, printer status and recent activity in one place.";
 

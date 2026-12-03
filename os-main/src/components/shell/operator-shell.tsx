@@ -50,7 +50,7 @@ export function OperatorShell({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/operator/clipboard");
 
   return (
-    <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F]">
+    <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] dark:bg-black dark:text-[#F5F5F7]">
       {/* Frosted-Glass Collapsible Sidebar (Desktop >= 768px) */}
       <aside
         className={cn(
@@ -59,21 +59,22 @@ export function OperatorShell({ children }: { children: React.ReactNode }) {
         )}
       >
         <div className="liquid-glass-bar flex h-full flex-col rounded-[24px] p-3.5">
-          {/* Header: Printer Squircle + Shop OS + DEMO + Collapse Toggle */}
+          {/* Header: Printer Squircle + SkipPrint + DEMO + Collapse Toggle */}
           <div className="mb-4 flex items-center justify-between gap-2 px-1">
             <Link to="/operator" className="flex min-w-0 items-center gap-2.5">
               <LogoMark className="size-8 shrink-0 rounded-xl" />
               {!collapsed && (
                 <div className="min-w-0 leading-tight">
                   <div className="flex items-center gap-1.5">
-                    <span className="truncate text-sm font-bold tracking-tight text-[#1D1D1F]">
-                      Shop OS
+                    <span className="truncate text-sm font-bold tracking-tight">
+                      <span className="text-[#1D1D1F] dark:text-white">Skip</span>
+                      <span className="text-[#007AFF] dark:text-[#0A84FF]">Print</span>
                     </span>
-                    <span className="rounded-full bg-[#007AFF]/12 px-1.5 py-0.5 text-[9px] font-bold text-[#007AFF]">
+                    <span className="rounded-full bg-[#007AFF]/12 px-1.5 py-0.5 text-[9px] font-bold text-[#007AFF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]">
                       DEMO
                     </span>
                   </div>
-                  <p className="truncate text-[11px] font-medium text-[#6E6E73]">Smart Print</p>
+                  <p className="truncate text-[11px] font-medium text-[#6E6E73] dark:text-[#8E8E93]">Counter &amp; Document OS</p>
                 </div>
               )}
             </Link>
@@ -372,7 +373,7 @@ export function OperatorHeader({
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#007AFF] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#0066D6]"
             >
               <Plus className="size-3.5" />
-              Print Centre
+              Print Queue
             </Link>
 
             {/* Overflow ... menu with Reset and Sign out */}

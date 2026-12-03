@@ -14,7 +14,7 @@ const ShopToolsContainer = lazy(() =>
 export const Route = createFileRoute("/admin/tools")({
   head: () => ({
     meta: [
-      { title: "Global Shop Tools — Master Admin — Shop OS" },
+      { title: "Global Shop Tools — Master Admin — SkipPrint" },
       { name: "description", content: "Master Admin access to the complete Shop Tools ecosystem." },
     ],
   }),

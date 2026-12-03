@@ -1,13 +1,23 @@
 import { useEffect, useRef } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import {
-  ChevronDown,
-  Landmark,
-  Grid,
-  FileText,
-  Wrench,
-  Ticket,
+  BookOpen,
+  Briefcase,
   Building2,
+  Car,
+  ChevronDown,
+  FileText,
+  Fingerprint,
+  Globe,
+  Grid,
+  HeartPulse,
+  Landmark,
+  MapPin,
+  MessageSquareWarning,
+  Plane,
+  ShoppingBasket,
+  Ticket,
+  Wrench,
   type LucideIcon,
 } from "lucide-react";
 
@@ -26,96 +36,27 @@ interface NavSubItem {
   id: string;
   name: string;
   type: "domain" | "category";
-  icon?: LucideIcon;
-  logoUrl?: string;
+  icon: LucideIcon;
   badge?: string;
 }
 
 const PRIMARY_NAV_ITEMS: NavSubItem[] = [
   { id: "all", name: "All GOIT Services", type: "domain", icon: Grid },
-  {
-    id: "telangana",
-    name: "Telangana Govt Services",
-    type: "domain",
-    logoUrl: "/assets/logos/telangana-state.svg",
-    badge: "State",
-  },
-  {
-    id: "central",
-    name: "Central Govt Services",
-    type: "domain",
-    logoUrl: "/assets/logos/india-emblem.svg",
-    badge: "National",
-  },
+  { id: "telangana", name: "Telangana Govt Services", type: "domain", icon: Landmark, badge: "State" },
+  { id: "central", name: "Central Govt Services", type: "domain", icon: Globe, badge: "National" },
   { id: "forms", name: "Application Forms", type: "domain", icon: FileText, badge: "PDFs" },
-  {
-    id: "drivers",
-    name: "Biometric Drivers & Tools",
-    type: "domain",
-    icon: Wrench,
-    badge: "Setup",
-  },
+  { id: "drivers", name: "Biometric Drivers & Tools", type: "domain", icon: Wrench, badge: "Setup" },
   { id: "travel-temples", name: "Ticket & Temple Bookings", type: "domain", icon: Ticket },
-  {
-    id: "meeseva",
-    name: "MeeSeva Franchise Links",
-    type: "category",
-    logoUrl: "/assets/logos/tgmf.jpg",
-  },
-  {
-    id: "land",
-    name: "Land Records (Bhu Bharati)",
-    type: "category",
-    logoUrl: "/assets/logos/telangana-state.svg",
-  },
-  {
-    id: "fsc",
-    name: "Civil Supplies (Ration Card)",
-    type: "category",
-    logoUrl: "/assets/logos/telangana-state.svg",
-  },
-  {
-    id: "rta",
-    name: "Transport & RTA Services",
-    type: "category",
-    logoUrl: "/assets/logos/parivahan.svg",
-  },
-  {
-    id: "aadhaar",
-    name: "Aadhaar Services (UIDAI)",
-    type: "category",
-    logoUrl: "/assets/logos/uidai.svg",
-  },
-  {
-    id: "passport",
-    name: "Passport Seva Portal",
-    type: "category",
-    logoUrl: "/assets/logos/passport-seva.svg",
-  },
-  {
-    id: "education",
-    name: "Student Services & CETs",
-    type: "category",
-    logoUrl: "/assets/logos/digilocker-abc.svg",
-  },
-  {
-    id: "recruitments",
-    name: "Recruitments (TSPSC/UPSC)",
-    type: "category",
-    logoUrl: "/assets/logos/tspsc.svg",
-  },
-  {
-    id: "welfare",
-    name: "Pensions & Health (PMJAY)",
-    type: "category",
-    logoUrl: "/assets/logos/ayushman-bharat.svg",
-  },
-  {
-    id: "grievance",
-    name: "Grievances (CPGRAMS/1930)",
-    type: "category",
-    logoUrl: "/assets/logos/cpgrams.svg",
-  },
+  { id: "meeseva", name: "MeeSeva Franchise Links", type: "category", icon: Building2 },
+  { id: "land", name: "Land Records (Bhu Bharati)", type: "category", icon: MapPin },
+  { id: "fsc", name: "Civil Supplies (Ration Card)", type: "category", icon: ShoppingBasket },
+  { id: "rta", name: "Transport & RTA Services", type: "category", icon: Car },
+  { id: "aadhaar", name: "Aadhaar Services (UIDAI)", type: "category", icon: Fingerprint },
+  { id: "passport", name: "Passport Seva Portal", type: "category", icon: Plane },
+  { id: "education", name: "Student Services & CETs", type: "category", icon: BookOpen },
+  { id: "recruitments", name: "Recruitments (TSPSC/UPSC)", type: "category", icon: Briefcase },
+  { id: "welfare", name: "Pensions & Health (PMJAY)", type: "category", icon: HeartPulse },
+  { id: "grievance", name: "Grievances (CPGRAMS/1930)", type: "category", icon: MessageSquareWarning },
 ];
 
 export function ServicesNavDropdown({
@@ -133,12 +74,10 @@ export function ServicesNavDropdown({
   const isOnServicesRoute =
     pathname === servicesBasePath || pathname.startsWith(`${servicesBasePath}/`);
 
-  // Close dropdown whenever route changes (navigating elsewhere)
   useEffect(() => {
     servicesStore.setExpanded(false);
   }, [pathname]);
 
-  // Close dropdown on outside click or Escape key
   useEffect(() => {
     if (!isExpanded) return;
 
@@ -187,7 +126,6 @@ export function ServicesNavDropdown({
 
   return (
     <div ref={containerRef} className={cn("w-full", className)}>
-      {/* Main Services Navigation Item in Sidebar (no 360+ badge) */}
       <button
         type="button"
         onClick={handleToggle}
@@ -195,36 +133,40 @@ export function ServicesNavDropdown({
         aria-controls="services-sidebar-submenu"
         aria-label={`${label} menu, ${isExpanded ? "expanded" : "collapsed"}`}
         className={cn(
-          "group flex w-full items-center justify-between rounded-3xl px-4 py-2.5 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
+          "group flex w-full items-center justify-between rounded-xl px-3 py-2 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007AFF]/40",
           isOnServicesRoute
-            ? "bg-primary-soft text-primary font-bold shadow-xs border border-primary/20"
-            : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+            ? "bg-[#007AFF]/10 font-semibold text-[#007AFF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]"
+            : "text-[#1D1D1F]/80 hover:bg-black/[0.04] hover:text-[#1D1D1F] dark:text-white/80 dark:hover:bg-white/[0.06] dark:hover:text-white",
         )}
       >
-        <div className="flex items-center gap-3 truncate">
+        <div className="flex items-center gap-2.5 truncate">
           <Icon
-            className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
-            strokeWidth={2}
+            className={cn(
+              "size-4 shrink-0",
+              isOnServicesRoute
+                ? "text-[#007AFF] dark:text-[#0A84FF]"
+                : "text-[#6E6E73] dark:text-[#8E8E93]",
+            )}
+            strokeWidth={1.75}
           />
           <span className="truncate">{label}</span>
         </div>
 
         <ChevronDown
           className={cn(
-            "size-4 shrink-0 text-muted-foreground transition-transform duration-200",
-            isExpanded && "rotate-180 text-primary",
+            "size-4 shrink-0 text-[#8E8E93] transition-transform duration-200",
+            isExpanded && "rotate-180 text-[#007AFF] dark:text-[#0A84FF]",
           )}
-          strokeWidth={2}
+          strokeWidth={1.75}
         />
       </button>
 
-      {/* Expandable Submenu - strictly inline, closes immediately on selection */}
       {isExpanded && (
         <div
           id="services-sidebar-submenu"
           role="region"
           aria-label="Services directory categories"
-          className="relative my-1.5 ml-3.5 space-y-0.5 border-l-2 border-emerald-500/30 pl-2.5 max-h-[380px] overflow-y-auto pr-1"
+          className="relative my-1.5 ml-3 space-y-0.5 border-l border-[#E5E5EA] pl-2.5 max-h-[380px] overflow-y-auto pr-1 dark:border-white/10"
         >
           {PRIMARY_NAV_ITEMS.map((item) => {
             const isSelected =
@@ -243,45 +185,29 @@ export function ServicesNavDropdown({
                 aria-current={isHighlighted ? "page" : undefined}
                 title={item.name}
                 className={cn(
-                  "group/item relative flex w-full items-center gap-2 rounded-2xl px-2.5 py-1.5 text-xs font-semibold text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+                  "group/item relative flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007AFF]/40",
                   isHighlighted
-                    ? "gradient-primary text-primary-foreground font-bold shadow-soft"
-                    : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+                    ? "bg-[#007AFF] text-white font-semibold shadow-xs dark:bg-[#0A84FF]"
+                    : "text-[#6E6E73] hover:bg-black/[0.04] hover:text-[#1D1D1F] dark:text-[#8E8E93] dark:hover:bg-white/[0.06] dark:hover:text-white",
                 )}
               >
                 <span
                   className={cn(
-                    "flex size-5.5 shrink-0 items-center justify-center rounded-lg overflow-hidden border border-border/40 bg-white/95 p-0.5 shadow-2xs",
-                    isHighlighted && "border-white/40 ring-1 ring-white/50",
+                    "flex size-6 shrink-0 items-center justify-center rounded-lg",
+                    isHighlighted
+                      ? "bg-white/20 text-white"
+                      : "bg-[#F5F5F7] text-[#6E6E73] dark:bg-[#2C2C2E] dark:text-[#AEAEB2]",
                   )}
                 >
-                  {item.logoUrl ? (
-                    <img
-                      src={item.logoUrl}
-                      alt=""
-                      className="size-full object-contain"
-                      loading="lazy"
-                      onError={(e) => {
-                        (e.currentTarget as HTMLImageElement).style.display = "none";
-                      }}
-                    />
-                  ) : ItemIcon ? (
-                    <ItemIcon size={12} className="text-emerald-700" strokeWidth={2} />
-                  ) : (
-                    <Building2 size={12} className="text-muted-foreground" />
-                  )}
+                  <ItemIcon className="size-3.5" strokeWidth={1.75} />
                 </span>
 
                 <span className="truncate leading-tight font-medium text-[11px]">{item.name}</span>
 
                 {item.badge && !isHighlighted && (
-                  <span className="ml-auto rounded-full bg-muted/80 px-1.5 py-0.2 text-[9px] font-semibold text-muted-foreground">
+                  <span className="ml-auto rounded-full bg-black/[0.05] px-1.5 py-0.5 text-[9px] font-semibold text-[#6E6E73] dark:bg-white/10 dark:text-[#AEAEB2]">
                     {item.badge}
                   </span>
-                )}
-
-                {isHighlighted && (
-                  <span className="ml-auto size-1.5 shrink-0 rounded-full bg-white shadow-xs" />
                 )}
               </button>
             );

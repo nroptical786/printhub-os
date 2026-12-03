@@ -26,12 +26,15 @@ export function CustomerTopBar() {
           <LogoMark className="size-8 rounded-xl shadow-xs" />
           <div className="leading-tight">
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-bold tracking-tight text-[#1D1D1F]">Shop OS</span>
-              <span className="rounded-full bg-[#007AFF]/10 px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#007AFF]">
+              <span className="text-sm font-bold tracking-tight">
+                <span className="text-[#1D1D1F] dark:text-white">Skip</span>
+                <span className="text-[#007AFF] dark:text-[#0A84FF]">Print</span>
+              </span>
+              <span className="rounded-full bg-[#007AFF]/10 px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#007AFF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]">
                 DEMO
               </span>
             </div>
-            <p className="text-[11px] font-medium text-[#6E6E73]">Smart Print</p>
+            <p className="text-[11px] font-medium text-[#6E6E73] dark:text-[#8E8E93]">Counter &amp; Document OS</p>
           </div>
         </Link>
 
@@ -89,7 +92,7 @@ export function CustomerBottomNav() {
 
 export function CustomerShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F]">
+    <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] dark:bg-black dark:text-[#F5F5F7]">
       <CustomerTopBar />
       <main className="pb-[calc(96px+env(safe-area-inset-bottom))] md:pb-12">{children}</main>
       <CustomerBottomNav />

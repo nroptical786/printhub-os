@@ -5,10 +5,10 @@ import { AdminHeader } from "@/components/shell/admin-shell";
 export const Route = createFileRoute("/admin/special-features")({
   head: () => ({
     meta: [
-      { title: "Special Features — Master Admin — Print Hub" },
+      { title: "Special Features — Master Admin — SkipPrint" },
       {
         name: "description",
-        content: "Explore Print Hub Special Features including Floating Clipboard Manager.",
+        content: "Explore SkipPrint Special Features including Floating Clipboard Manager.",
       },
     ],
   }),
@@ -20,7 +20,7 @@ function AdminSpecialFeaturesPage() {
     <div className="mx-auto w-full max-w-6xl px-4 pt-6 md:px-8 md:pt-10 pb-16">
       <AdminHeader
         title="Special Features"
-        subtitle="Exclusive desktop productivity utilities powered by Print Hub Membership"
+        subtitle="Exclusive desktop productivity utilities powered by SkipPrint Membership"
       />
       <div className="mt-6">
         <SpecialFeaturesOverview clipboardPath="/admin/clipboard" />

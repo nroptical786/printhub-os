@@ -14,7 +14,7 @@ const ShopToolsContainer = lazy(() =>
 export const Route = createFileRoute("/operator/tools")({
   head: () => ({
     meta: [
-      { title: "Shop Tools Suite — Shop OS" },
+      { title: "Shop Tools Suite — SkipPrint" },
       { name: "description", content: "PDF, Passport Photo, PVC ID, Resume & Counter tools." },
     ],
   }),

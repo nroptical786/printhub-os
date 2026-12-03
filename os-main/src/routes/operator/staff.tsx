@@ -36,7 +36,7 @@ import { useDemo } from "@/demo/store";
 export const Route = createFileRoute("/operator/staff")({
   head: () => ({
     meta: [
-      { title: "Staff & Permissions — Shop Admin — Shop OS" },
+      { title: "Staff & Permissions — Shop Admin — SkipPrint" },
       { name: "description", content: "Manage staff accounts and granular tool permissions." },
     ],
   }),
@@ -291,9 +291,9 @@ function OperatorStaffManagement() {
                                       Disabled tools are hidden and blocked on the Staff dashboard and direct URLs.
                                     </p>
                                 </div>
-                                <Badge variant="secondary" className="bg-primary-soft text-primary border-none font-bold">
+                                <AppleStatusPill tone="blue">
                                   {selectedStaff.permissions.length} / {TOOL_PERMISSIONS.length}
-                                </Badge>
+                                </AppleStatusPill>
                               </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">

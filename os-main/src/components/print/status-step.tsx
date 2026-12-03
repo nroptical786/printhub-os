@@ -71,7 +71,7 @@ export function StatusStep() {
                 Pickup Pass
               </p>
               <p className="text-sm font-semibold text-white">
-                {shop?.name ?? "Shop OS Counter"}
+                {shop?.name ?? "SkipPrint Counter"}
               </p>
             </div>
             <span

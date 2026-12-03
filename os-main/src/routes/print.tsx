@@ -12,7 +12,7 @@ import { StatusStep } from "@/components/print/status-step";
 import { UploadStep } from "@/components/print/upload-step";
 import { usePrintSession } from "@/lib/print/store";
 
-const title = "Print documents — Shop OS";
+const title = "Print documents — SkipPrint";
 const description =
   "Enter your shop PIN, upload documents, adjust print settings with live pricing, pay cash at the counter and track your job in realtime.";
 

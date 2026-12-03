@@ -10,9 +10,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 
-const title = "Set a new password — Shop OS";
+const title = "Set a new password — SkipPrint";
 const description =
-  "Set a new Shop OS staff password before opening the operator or admin console for the first time.";
+  "Set a new SkipPrint staff password before opening the operator or admin console for the first time.";
 
 export const Route = createFileRoute("/change-password")({
   head: () => ({

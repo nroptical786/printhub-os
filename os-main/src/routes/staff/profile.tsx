@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Check, Lock, LogOut, Store, UserCheck } from "lucide-react";
 import { toast } from "sonner";
 
+import { AppearanceControl } from "@/components/apple-ui/appearance-control";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TOOL_PERMISSION_KEYS } from "@/demo/seed";
@@ -9,7 +10,7 @@ import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/staff/profile")({
   head: () => ({
-    meta: [{ title: "Staff Profile — Shop OS" }],
+    meta: [{ title: "Staff Profile — SkipPrint" }],
   }),
   component: StaffProfilePage,
 });
@@ -45,6 +46,8 @@ function StaffProfilePage() {
           <LogOut className="size-4" strokeWidth={1.75} /> Sign Out
         </Button>
       </header>
+
+      <AppearanceControl />
 
       <section className="apple-card p-5 md:p-6 space-y-3">
         <h2 className="text-[15px] font-semibold text-[#1D1D1F]">Assigned Tool Permissions</h2>

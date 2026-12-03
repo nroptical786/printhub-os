@@ -10,8 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 
-const title = "Reset your password — Shop OS";
-const description = "Choose a new password for your Shop OS staff account.";
+const title = "Reset your password — SkipPrint";
+const description = "Choose a new password for your SkipPrint staff account.";
 
 export const Route = createFileRoute("/reset-password")({
   head: () => ({

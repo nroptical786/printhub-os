@@ -5,10 +5,10 @@ import { OperatorHeader } from "@/components/shell/operator-shell";
 export const Route = createFileRoute("/operator/special-features")({
   head: () => ({
     meta: [
-      { title: "Special Features — Print Hub" },
+      { title: "Special Features — SkipPrint" },
       {
         name: "description",
-        content: "Explore Print Hub Special Features including Floating Clipboard Manager.",
+        content: "Explore SkipPrint Special Features including Floating Clipboard Manager.",
       },
     ],
   }),
@@ -20,7 +20,7 @@ function OperatorSpecialFeaturesPage() {
     <div className="mx-auto w-full max-w-6xl px-4 pt-6 md:px-8 md:pt-10 pb-16">
       <OperatorHeader
         title="Special Features"
-        subtitle="Exclusive desktop productivity utilities powered by Print Hub Membership"
+        subtitle="Exclusive desktop productivity utilities powered by SkipPrint Membership"
       />
       <div className="mt-6">
         <SpecialFeaturesOverview clipboardPath="/operator/clipboard" />

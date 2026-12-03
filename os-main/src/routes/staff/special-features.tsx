@@ -5,10 +5,10 @@ import { SpecialFeaturesOverview } from "@/components/clipboard/SpecialFeaturesO
 export const Route = createFileRoute("/staff/special-features")({
   head: () => ({
     meta: [
-      { title: "Special Features — Staff Console — Print Hub" },
+      { title: "Special Features — Staff Console — SkipPrint" },
       {
         name: "description",
-        content: "Explore Print Hub Special Features including Floating Clipboard Manager.",
+        content: "Explore SkipPrint Special Features including Floating Clipboard Manager.",
       },
     ],
   }),
@@ -27,7 +27,7 @@ function StaffSpecialFeaturesPage() {
             Special Features
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Exclusive desktop productivity utilities powered by Print Hub Membership.
+            Exclusive desktop productivity utilities powered by SkipPrint Membership.
           </p>
         </div>
       </header>

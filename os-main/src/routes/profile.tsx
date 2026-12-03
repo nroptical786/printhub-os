@@ -21,6 +21,7 @@ import {
   AppleInsetRow,
   AppleStatusPill,
 } from "@/components/apple-ui";
+import { AppearanceControl } from "@/components/apple-ui/appearance-control";
 import { LogoMark } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,11 +37,11 @@ import { useAuth } from "@/lib/auth";
 export const Route = createFileRoute("/profile")({
   head: () => ({
     meta: [
-      { title: "Profile & Support — Shop OS" },
+      { title: "Profile & Support — SkipPrint" },
       {
         name: "description",
         content:
-          "Guest profile, demo order history, language preferences, support, terms, privacy, and Shop OS information.",
+          "Guest profile, demo order history, language preferences, support, terms, privacy, and SkipPrint information.",
       },
     ],
   }),
@@ -67,7 +68,7 @@ function ProfilePage() {
       { key: "language", icon: Globe, label: "Language", detail: language },
       { key: "terms", icon: FileText, label: "Terms of Service", detail: "Usage & printing terms" },
       { key: "privacy", icon: ShieldCheck, label: "Privacy Policy", detail: "Document handling & security" },
-      { key: "about", icon: Info, label: "About Shop OS", detail: "Built by Ibrahim Labs • Demo v2" },
+      { key: "about", icon: Info, label: "About SkipPrint", detail: "Built by Ibrahim Labs • Demo v2" },
       { key: "contact", icon: Phone, label: "Contact", detail: "+91 90000 00000" },
     ];
 
@@ -86,7 +87,7 @@ function ProfilePage() {
         </div>
         <p className="mt-1.5 max-w-sm text-sm text-[#6E6E73]">
           {user
-            ? "You are signed into a Shop OS role account. You can still preview customer workflows."
+            ? "You are signed into a SkipPrint role account. You can still preview customer workflows."
             : "No login required to print documents. Track your tokens and manage preferences below."}
         </p>
 
@@ -157,6 +158,8 @@ function ProfilePage() {
       </AppleCard>
 
       {/* Support & App Info Rows (iOS Settings Inset Grouped List) */}
+      <AppearanceControl />
+
       <AppleInsetList title="Preferences & Support">
         {rows.map(({ key, icon, label, detail }) => (
           <AppleInsetRow
@@ -204,7 +207,7 @@ function ProfilePage() {
       {modal === "support" && (
         <>
           <DialogHeader>
-            <DialogTitle>Shop OS Support</DialogTitle>
+            <DialogTitle>SkipPrint Support</DialogTitle>
             <DialogDescription>Need help with a print job or counter PIN?</DialogDescription>
           </DialogHeader>
           <div className="space-y-2 text-sm text-muted-foreground">
@@ -242,10 +245,10 @@ function ProfilePage() {
         <>
           <DialogHeader>
             <DialogTitle>Terms of Service</DialogTitle>
-            <DialogDescription>Shop OS Demo Platform Terms</DialogDescription>
+            <DialogDescription>SkipPrint Demo Platform Terms</DialogDescription>
           </DialogHeader>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Documents uploaded in Shop OS Demo are processed locally in your browser session.
+            Documents uploaded in SkipPrint Demo are processed locally in your browser session.
             In live shops, files are automatically purged after print completion.
           </p>
         </>
@@ -257,7 +260,7 @@ function ProfilePage() {
             <DialogDescription>Zero-retention document processing</DialogDescription>
           </DialogHeader>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Shop OS stores demo order metadata in your browser&apos;s local storage solely for
+            SkipPrint stores demo order metadata in your browser&apos;s local storage solely for
             demonstration. No personal documents are transmitted to external servers.
           </p>
         </>
@@ -265,11 +268,11 @@ function ProfilePage() {
       {modal === "about" && (
         <>
           <DialogHeader>
-            <DialogTitle>About Shop OS</DialogTitle>
-            <DialogDescription>Smart Print. Simple Workflow. Better Business.</DialogDescription>
+            <DialogTitle>About SkipPrint</DialogTitle>
+            <DialogDescription>Skip the line. Skip manual work.</DialogDescription>
           </DialogHeader>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Shop OS is built by Ibrahim Labs to give local print shops, CSCs, and Meeseva
+            SkipPrint is built by Ibrahim Labs to give local print shops, CSCs, and Meeseva
             centres a unified self-service kiosk, counter queue, and printing tools ecosystem.
           </p>
         </>

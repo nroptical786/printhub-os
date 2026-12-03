@@ -30,9 +30,9 @@ export function AppleCard({
     <div
       onClick={onClick}
       className={cn(
-        "rounded-[20px] border border-[#E5E5EA] bg-white shadow-[0_2px_10px_rgba(0,0,0,0.03)]",
+        "rounded-[20px] border border-[#E5E5EA] bg-white shadow-[0_2px_10px_rgba(0,0,0,0.03)] dark:border-white/10 dark:bg-[#1C1C1E] dark:shadow-[0_4px_20px_rgba(0,0,0,0.35)]",
         interactive &&
-          "cursor-pointer transition-all duration-150 hover:border-[#D1D1D6] hover:shadow-[0_6px_20px_rgba(0,0,0,0.06)] active:scale-[0.99]",
+          "cursor-pointer transition-all duration-150 hover:border-[#D1D1D6] hover:shadow-[0_6px_20px_rgba(0,0,0,0.06)] active:scale-[0.99] dark:hover:border-white/20",
         cardPaddingMap[padding],
         className,
       )}
@@ -64,7 +64,7 @@ export function AppleMetricTile({
   return (
     <div
       className={cn(
-        "rounded-[20px] border border-[#E5E5EA] bg-white px-4 py-3.5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] md:px-5 md:py-4",
+        "rounded-[20px] border border-[#E5E5EA] bg-white px-4 py-3.5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] dark:border-white/10 dark:bg-[#1C1C1E] md:px-5 md:py-4",
         className,
       )}
     >
@@ -78,17 +78,17 @@ export function AppleMetricTile({
           >
             <Icon className="size-4" strokeWidth={1.85} />
           </span>
-          <span className="truncate text-xs font-medium text-[#6E6E73]">
+          <span className="truncate text-xs font-medium text-[#6E6E73] dark:text-[#8E8E93]">
             {label}
           </span>
         </div>
         {delta ? (
-          <span className="shrink-0 text-[11px] font-semibold text-[#6E6E73]">
+          <span className="shrink-0 text-[11px] font-semibold text-[#6E6E73] dark:text-[#8E8E93]">
             {delta}
           </span>
         ) : null}
       </div>
-      <p className="tabular-nums mt-2 text-[26px] leading-tight font-bold tracking-tight text-[#1D1D1F] md:text-[28px]">
+      <p className="tabular-nums mt-2 text-[26px] leading-tight font-bold tracking-tight text-[#1D1D1F] dark:text-white md:text-[28px]">
         {value}
       </p>
     </div>
@@ -117,7 +117,7 @@ export function AppleInsetList({
           {title}
         </h3>
       ) : null}
-      <div className="divide-y divide-[#E5E5EA]/70 overflow-hidden rounded-[20px] border border-[#E5E5EA] bg-white shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+      <div className="divide-y divide-[#E5E5EA]/70 overflow-hidden rounded-[20px] border border-[#E5E5EA] bg-white shadow-[0_2px_10px_rgba(0,0,0,0.03)] dark:divide-white/10 dark:border-white/10 dark:bg-[#1C1C1E]">
         {children}
       </div>
       {footer ? (
@@ -216,7 +216,7 @@ export function AppleSegmentedControl<T extends string>({
     <div
       role="tablist"
       className={cn(
-        "inline-flex items-center gap-0.5 rounded-full bg-[#E5E5EA]/75 p-1",
+        "inline-flex items-center gap-0.5 rounded-full bg-[#E5E5EA]/75 p-1 dark:bg-[#2C2C2E]",
         fullWidth && "w-full",
         className,
       )}
@@ -234,8 +234,8 @@ export function AppleSegmentedControl<T extends string>({
               "inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap",
               fullWidth && "flex-1",
               active
-                ? "bg-white text-[#1D1D1F] shadow-[0_1px_4px_rgba(0,0,0,0.08)]"
-                : "text-[#6E6E73] hover:text-[#1D1D1F]",
+                ? "bg-white text-[#1D1D1F] shadow-[0_1px_4px_rgba(0,0,0,0.08)] dark:bg-[#3A3A3C] dark:text-white"
+                : "text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#AEAEB2] dark:hover:text-white",
             )}
           >
             <span>{opt.label}</span>

@@ -79,7 +79,7 @@ export function SpecialFeaturesOverview({ clipboardPath }: SpecialFeaturesOvervi
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-[#6E6E73]">
               Edge-docked Windows floating quick bar that captures text, images, and copied file
-              references across Notepad, Microsoft Word, WhatsApp, Chrome, and Print Hub with
+              references across Notepad, Microsoft Word, WhatsApp, Chrome, and SkipPrint with
               local-first storage and native drag-and-drop.
             </p>
 

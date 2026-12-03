@@ -295,7 +295,7 @@ export function isMembershipEntitled(m: CompanionMembershipRecord): {
     return { unlocked: false, reason: "Account or shop membership is suspended." };
   }
   if (m.status === "no_membership" || m.planTier === "none") {
-    return { unlocked: false, reason: "No active Print Hub membership. Upgrade to unlock." };
+    return { unlocked: false, reason: "No active SkipPrint membership. Upgrade to unlock." };
   }
   if (m.status === "expired") {
     return { unlocked: false, reason: "Membership expired. Renew your plan to resume." };
@@ -307,7 +307,7 @@ export function isMembershipEntitled(m: CompanionMembershipRecord): {
     return { unlocked: false, reason: "Cancelled subscription period has ended." };
   }
   if (m.status === "active" || m.status === "trial") {
-    return { unlocked: true, reason: "Active Print Hub membership verified." };
+    return { unlocked: true, reason: "Active SkipPrint membership verified." };
   }
   return { unlocked: false, reason: "Membership status could not be verified." };
 }
@@ -326,7 +326,7 @@ export async function authenticateCompanionUser(params: {
   );
 
   if (!matched) {
-    return { ok: false as const, status: 401, error: "Invalid Print Hub email or password." };
+    return { ok: false as const, status: 401, error: "Invalid SkipPrint email or password." };
   }
 
   const store = await loadStore();
@@ -368,7 +368,7 @@ export async function authenticateCompanionUser(params: {
         return {
           ok: false as const,
           status: 403,
-          error: `Device limit reached (${membership.maxDevices}). Deactivate an old device in Print Hub Account Settings.`,
+          error: `Device limit reached (${membership.maxDevices}). Deactivate an old device in SkipPrint Account Settings.`,
         };
       }
       existingDevice.status = "authorized";
@@ -381,7 +381,7 @@ export async function authenticateCompanionUser(params: {
       return {
         ok: false as const,
         status: 403,
-        error: `Device limit reached (${membership.maxDevices} max on ${membership.planTier} plan). Deactivate an existing device in Print Hub Settings.`,
+        error: `Device limit reached (${membership.maxDevices} max on ${membership.planTier} plan). Deactivate an existing device in SkipPrint Settings.`,
       };
     }
     store.devices.push({

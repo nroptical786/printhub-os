@@ -79,7 +79,7 @@ function ResumeBuilderPanel() {
     "Experienced operations specialist with 4+ years managing high-volume print counters, digital documentation, billing portals, and computer accounting systems.",
   );
   const [experience, setExperience] = useState(
-    "Senior Operator at Central Meeseva & Print Hub (2022 - Present)\n- Managed online portal registrations, PAN/Aadhaar/EPFO submissions.\n- Operated commercial digital laser presses, Xerox, and PVC ID badge laminators.",
+    "Senior Operator at Central Meeseva & SkipPrint (2022 - Present)\n- Managed online portal registrations, PAN/Aadhaar/EPFO submissions.\n- Operated commercial digital laser presses, Xerox, and PVC ID badge laminators.",
   );
   const [education, setEducation] = useState(
     "Bachelor of Commerce (B.Com) — Osmania University (2021)\nDiploma in Computer Applications (DCA) — MS Office, Tally Prime",

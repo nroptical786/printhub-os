@@ -8,9 +8,9 @@ import { planLabel, plans, stateLabel } from "@/lib/admin/types";
 import { formatINR } from "@/lib/print/pricing";
 import { cn } from "@/lib/utils";
 
-const title = "Subscriptions & plans — Shop OS admin";
+const title = "Subscriptions & plans — SkipPrint admin";
 const description =
-  "Review Shop OS subscription tiers, per-plan pricing and which shops sit on each plan, with renewal dates and monthly recurring revenue.";
+  "Review SkipPrint subscription tiers, per-plan pricing and which shops sit on each plan, with renewal dates and monthly recurring revenue.";
 
 export const Route = createFileRoute("/admin/subscriptions")({
   head: () => ({

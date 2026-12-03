@@ -14,7 +14,7 @@ const GovernmentServicesContainer = lazy(() =>
 export const Route = createFileRoute("/operator/services")({
   head: () => ({
     meta: [
-      { title: "Government Services Directory — Shop OS" },
+      { title: "Government Services Directory — SkipPrint" },
       { name: "description", content: "Direct official portals for MeeSeva, TG services, exams, pensions, and welfare." },
     ],
   }),

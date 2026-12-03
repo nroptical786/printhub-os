@@ -26,11 +26,11 @@ import { useAuth } from "@/lib/auth";
 export const Route = createFileRoute("/auth/")({
   head: () => ({
     meta: [
-      { title: "Sign In — Shop OS Demo" },
+      { title: "Sign In — SkipPrint Demo" },
       {
         name: "description",
         content:
-          "Unified Shop OS sign-in portal for Master Admin, Shop Admin, and Staff demo accounts.",
+          "Unified SkipPrint sign-in portal for Master Admin, Shop Admin, and Staff demo accounts.",
       },
     ],
   }),
@@ -126,12 +126,12 @@ function UnifiedAuthPage() {
   const currentRole = roles[0] as "admin" | "operator" | "staff" | undefined;
 
   return (
-    <div className="min-h-screen bg-[#F5F5F7] px-4 py-6 md:px-8 md:py-10">
+    <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] dark:bg-black dark:text-[#F5F5F7] px-4 py-6 md:px-8 md:py-10">
       <div className="mx-auto max-w-5xl space-y-6">
         {/* Apple Liquid Glass Top Bar */}
         <header className="liquid-glass-bar flex flex-wrap items-center justify-between gap-3 rounded-[22px] px-4 py-3 md:px-5">
           <div className="flex items-center gap-3">
-            <Link to="/" aria-label="Shop OS Home">
+            <Link to="/" aria-label="SkipPrint Home">
               <Logo subtitle="Staff & Admin" />
             </Link>
             <span className="rounded-full bg-[#007AFF]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#007AFF]">
@@ -187,10 +187,10 @@ function UnifiedAuthPage() {
           {/* Left: Apple ID-style Unified Sign-In Card */}
           <section className="rounded-[24px] border border-[#E5E5EA] bg-white p-6 shadow-[0_4px_24px_rgba(0,0,0,0.04)] md:p-8">
             <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#007AFF]">
-              Shop OS Account
+              SkipPrint Account
             </p>
             <h1 className="mt-1.5 text-[26px] leading-tight font-bold tracking-tight text-[#1D1D1F]">
-              Sign in to Shop OS
+              Sign in to SkipPrint
             </h1>
             <p className="mt-1 text-sm text-[#6E6E73]">
               One sign-in portal for Master Admin, Shop Admin, and Staff. Role routing happens automatically.

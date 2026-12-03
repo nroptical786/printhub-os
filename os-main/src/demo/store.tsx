@@ -226,7 +226,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
           name: staffMatch.name,
           role: "staff",
           shopId: staffMatch.shopId,
-          shopName: shop?.name ?? "Shop OS Partner",
+          shopName: shop?.name ?? "SkipPrint Partner",
           title: staffMatch.roleTitle,
         };
         persistSession(acct);

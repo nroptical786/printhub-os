@@ -6,9 +6,9 @@ import { AdminHeader, StatCard } from "@/components/shell/admin-shell";
 import { revenueSeries, useAdmin } from "@/lib/admin/store";
 import { formatINR } from "@/lib/print/pricing";
 
-const title = "Network analytics — Shop OS admin";
+const title = "Network analytics — SkipPrint admin";
 const description =
-  "Track job volume, revenue per job, city-level demand and growth trends across every print shop running on the Shop OS platform.";
+  "Track job volume, revenue per job, city-level demand and growth trends across every print shop running on the SkipPrint platform.";
 
 export const Route = createFileRoute("/admin/analytics")({
   head: () => ({

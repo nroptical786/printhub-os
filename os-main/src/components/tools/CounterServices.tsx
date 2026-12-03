@@ -59,7 +59,7 @@ export function CounterServicesWorkspace({ initialSubtool }: { initialSubtool?: 
 function UpiPaymentQrPanel() {
   const [amount, setAmount] = useState<string>("45");
   const [upiId, setUpiId] = useState<string>("printhub@upi");
-  const [payeeName, setPayeeName] = useState<string>("Print Hub Express");
+  const [payeeName, setPayeeName] = useState<string>("SkipPrint Express");
   const [orderRef, setOrderRef] = useState<string>(
     "BILL-" + Math.floor(1000 + Math.random() * 9000),
   );
@@ -277,7 +277,7 @@ function CounterCalculatorPanel() {
           </head>
           <body onload="window.print(); window.close();">
             <div class="center">
-              <h3>PRINT HUB COUNTER</h3>
+              <h3>SKIPPRINT COUNTER</h3>
               <p style="font-size: 10px; margin: 0;">Date: ${new Date().toLocaleString("en-GB")}</p>
             </div>
             <div class="line"></div>

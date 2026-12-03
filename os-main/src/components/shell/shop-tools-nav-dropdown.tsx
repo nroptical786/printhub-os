@@ -64,14 +64,22 @@ export function ShopToolsNavDropdown({
         aria-controls="shop-tools-submenu"
         aria-label={`${label} menu, ${isExpanded ? "expanded" : "collapsed"}`}
         className={cn(
-          "group flex w-full items-center justify-between rounded-3xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
+          "group flex w-full items-center justify-between rounded-xl px-3 py-2 text-[13px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007AFF]/40",
           isOnToolsRoute
-            ? "bg-primary-soft text-primary font-bold shadow-xs border border-primary/20"
-            : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+            ? "bg-[#007AFF]/10 font-semibold text-[#007AFF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]"
+            : "text-[#1D1D1F]/80 hover:bg-black/[0.04] hover:text-[#1D1D1F] dark:text-white/80 dark:hover:bg-white/[0.06] dark:hover:text-white",
         )}
       >
-        <div className="flex items-center gap-3 truncate">
-          <Icon className="size-4 shrink-0" strokeWidth={2} />
+        <div className="flex items-center gap-2.5 truncate">
+          <Icon
+            className={cn(
+              "size-4 shrink-0",
+              isOnToolsRoute
+                ? "text-[#007AFF] dark:text-[#0A84FF]"
+                : "text-[#6E6E73] dark:text-[#8E8E93]",
+            )}
+            strokeWidth={1.75}
+          />
           <span className="truncate">{label}</span>
         </div>
 

@@ -9,7 +9,7 @@ import { formatINR } from "@/lib/print/pricing";
 
 export const Route = createFileRoute("/staff/history")({
   head: () => ({
-    meta: [{ title: "Job History — Staff — Shop OS" }],
+    meta: [{ title: "Job History — Staff — SkipPrint" }],
   }),
   component: StaffHistoryPage,
 });
