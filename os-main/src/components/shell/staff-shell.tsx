@@ -4,6 +4,7 @@ import {
   Bell,
   History,
   Home,
+  Landmark,
   LogOut,
   Printer,
   Sparkles,
@@ -11,23 +12,19 @@ import {
   UserCheck,
   UserRound,
   Wrench,
-  Landmark,
 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Logo } from "@/components/brand/logo";
 import { MobileBottomNav } from "@/components/shell/mobile-nav";
-import { ShopToolsNavDropdown } from "@/components/shell/shop-tools-nav-dropdown";
 import { ServicesNavDropdown } from "@/components/shell/services-nav-dropdown";
-import { Badge } from "@/components/ui/badge";
+import { ShopToolsNavDropdown } from "@/components/shell/shop-tools-nav-dropdown";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
-const tabs = [
+const primaryTabs = [
   { to: "/staff", label: "Home", icon: Home, exact: true },
   { to: "/staff/queue", label: "Print Queue", icon: Printer, exact: false },
-  { to: "/staff/tools", label: "Shop Tools", icon: Wrench, exact: false },
-  { to: "/staff/services", label: "Services", icon: Landmark, exact: false },
   { to: "/staff/history", label: "Job History", icon: History, exact: false },
   { to: "/staff/profile", label: "Profile", icon: UserRound, exact: false },
 ] as const;
@@ -47,115 +44,141 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
     void navigate({ to: "/auth" });
   };
 
+  const sfActive =
+    pathname.startsWith("/staff/special-features") ||
+    pathname.startsWith("/staff/clipboard");
+
   return (
-    <div className="min-h-screen">
-      <aside className="fixed left-4 top-4 bottom-4 z-40 hidden w-[248px] flex-col md:flex">
-        <div className="glass-strong flex h-full flex-col rounded-4xl p-5 shadow-float">
-          <div className="mb-1 flex items-center justify-between gap-2">
+    <div className="min-h-screen bg-[#F5F5F7]">
+      {/* Desktop Left Frosted Sidebar */}
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col border-r border-[#E5E5EA]/80 bg-[#FBFBFD]/85 backdrop-blur-2xl md:flex">
+        <div className="flex h-full flex-col px-4 py-5">
+          <div className="mb-4 flex items-center justify-between gap-2 px-2">
             <Link to="/staff" className="block">
               <Logo />
             </Link>
-            <Badge className="rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-bold text-primary border-none">
-              DEMO
-            </Badge>
+            <span className="rounded-full bg-[#34C759]/12 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#248A3D]">
+              STAFF
+            </span>
           </div>
-          <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Staff Counter
-          </p>
 
-          <div className="mb-5 rounded-3xl bg-primary-soft/60 p-3.5 space-y-1">
-            <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-              <Store className="size-3.5 text-primary shrink-0" />
-              <span className="truncate">{demoUser?.shopName || "PrintHub Central Express"}</span>
+          <div className="mb-5 rounded-2xl border border-[#E5E5EA] bg-white/80 p-3 space-y-1">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#1D1D1F]">
+              <Store className="size-3.5 shrink-0 text-[#007AFF]" strokeWidth={1.75} />
+              <span className="truncate">
+                {demoUser?.shopName || "PrintHub Central Express"}
+              </span>
             </div>
-            <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-              <UserCheck className="size-3 text-success shrink-0" />
+            <div className="flex items-center gap-1.5 text-[11px] text-[#6E6E73]">
+              <UserCheck className="size-3 shrink-0 text-[#34C759]" strokeWidth={1.75} />
               <span className="truncate">{demoUser?.name || "Staff Member"}</span>
             </div>
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            {tabs.map(({ to, label, icon: Icon, exact }) => {
-              if (to === "/staff/tools") {
-                return (
-                  <ShopToolsNavDropdown
-                    key={to}
-                    toolsBasePath="/staff/tools"
-                    icon={Icon}
-                    label={label}
-                  />
-                );
-              }
-
-              if (to === "/staff/services") {
-                const sfActive =
-                  pathname.startsWith("/staff/special-features") ||
-                  pathname.startsWith("/staff/clipboard");
-                return (
-                  <div key={to} className="space-y-1.5">
-                    <ServicesNavDropdown
-                      servicesBasePath="/staff/services"
-                      icon={Icon}
-                      label={label}
-                    />
+          <div className="flex-1 space-y-5 overflow-y-auto pr-1">
+            <div>
+              <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-[0.06em] text-[#8E8E93] uppercase">
+                Counter
+              </p>
+              <div className="space-y-0.5">
+                {primaryTabs.map(({ to, label, icon: Icon, exact }) => {
+                  const active = isActive(pathname, to, exact);
+                  return (
                     <Link
-                      to="/staff/special-features"
-                      aria-current={sfActive ? "page" : undefined}
+                      key={to}
+                      to={to}
+                      aria-current={active ? "page" : undefined}
                       className={cn(
-                        "flex items-center gap-3 rounded-3xl px-4 py-2.5 text-sm font-semibold transition-colors",
-                        sfActive
-                          ? "gradient-primary text-primary-foreground shadow-glow"
-                          : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+                        "flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium transition-colors",
+                        active
+                          ? "bg-[#007AFF]/10 font-semibold text-[#007AFF]"
+                          : "text-[#1D1D1F]/80 hover:bg-black/[0.04] hover:text-[#1D1D1F]",
                       )}
                     >
-                      <Sparkles className={cn("size-4 shrink-0", !sfActive && "text-amber-500")} strokeWidth={2} />
-                      Special Features
+                      <Icon
+                        className={cn(
+                          "size-4 shrink-0",
+                          active ? "text-[#007AFF]" : "text-[#6E6E73]",
+                        )}
+                        strokeWidth={1.75}
+                      />
+                      {label}
                     </Link>
-                  </div>
-                );
-              }
+                  );
+                })}
+              </div>
+            </div>
 
-              const active = isActive(pathname, to, exact);
-              return (
+            <div>
+              <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-[0.06em] text-[#8E8E93] uppercase">
+                Suites & Modules
+              </p>
+              <div className="space-y-0.5">
+                <ShopToolsNavDropdown
+                  toolsBasePath="/staff/tools"
+                  icon={Wrench}
+                  label="Shop Tools"
+                />
+                <ServicesNavDropdown
+                  servicesBasePath="/staff/services"
+                  icon={Landmark}
+                  label="Services"
+                />
                 <Link
-                  key={to}
-                  to={to}
-                  aria-current={active ? "page" : undefined}
+                  to="/staff/special-features"
+                  aria-current={sfActive ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-3 rounded-3xl px-4 py-3 text-sm font-semibold transition-all",
-                    active
-                      ? "gradient-primary text-primary-foreground shadow-glow"
-                      : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
-                  )
-                  }
+                    "flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium transition-colors",
+                    sfActive
+                      ? "bg-[#007AFF]/10 font-semibold text-[#007AFF]"
+                      : "text-[#1D1D1F]/80 hover:bg-black/[0.04] hover:text-[#1D1D1F]",
+                  )}
                 >
-                  <Icon className="size-5" strokeWidth={2} />
-                  {label}
+                  <Sparkles
+                    className={cn(
+                      "size-4 shrink-0",
+                      sfActive ? "text-[#007AFF]" : "text-[#FF9500]",
+                    )}
+                    strokeWidth={1.75}
+                  />
+                  Special Features
                 </Link>
-              );
-            })}
+              </div>
+            </div>
           </div>
 
-          <div className="mt-auto space-y-1.5 border-t border-border/60 pt-3">
+          <div className="mt-4 space-y-1 border-t border-[#E5E5EA]/80 pt-3">
             <Link
               to="/"
-              className="flex items-center gap-2 rounded-3xl px-4 py-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
+              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[12px] font-medium text-[#6E6E73] transition-colors hover:bg-black/[0.04] hover:text-[#1D1D1F]"
             >
-              <ArrowLeft className="size-4" /> Customer App
+              <ArrowLeft className="size-3.5" strokeWidth={1.75} /> Customer App
             </Link>
             <button
               type="button"
               onClick={handleSignOut}
-              className="flex w-full items-center gap-2 rounded-3xl px-4 py-2.5 text-xs font-semibold text-destructive transition-colors hover:bg-destructive/10"
+              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[12px] font-medium text-[#FF3B30] transition-colors hover:bg-[#FF3B30]/10"
             >
-              <LogOut className="size-4" /> Sign Out
+              <LogOut className="size-3.5" strokeWidth={1.75} /> Sign Out
             </button>
           </div>
         </div>
       </aside>
 
-      <div className="md:pl-[268px]">
-        <main className="pb-28 md:pb-10">{children}</main>
+      {/* Mobile Top Header */}
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#E5E5EA]/80 bg-[#FBFBFD]/85 px-4 py-3 backdrop-blur-xl md:hidden">
+        <Link to="/staff" className="flex items-center gap-2">
+          <Logo />
+        </Link>
+        <span className="max-w-[160px] truncate rounded-full bg-[#34C759]/12 px-2.5 py-1 text-[11px] font-semibold text-[#248A3D]">
+          {demoUser?.name || "Staff Counter"}
+        </span>
+      </header>
+
+      <div className="md:pl-[248px]">
+        <main className="pb-[calc(96px+env(safe-area-inset-bottom))] md:pb-10">
+          {children}
+        </main>
       </div>
 
       <MobileBottomNav
@@ -163,7 +186,6 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
           { to: "/staff", label: "Home", icon: Home, exact: true },
           { to: "/staff/queue", label: "Queue", icon: Printer },
           { to: "/staff/history", label: "History", icon: History },
-          { to: "/staff/profile", label: "More", icon: UserRound },
         ]}
         toolsTo="/staff/tools"
         toolsLabel="Tools"
@@ -172,10 +194,30 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
         moreTitle="Staff Menu"
         showLogout
         moreItems={[
-          { to: "/staff/clipboard", label: "Floating Clipboard Manager", detail: "Windows Companion & device license", icon: Sparkles },
-          { to: "/staff/profile", label: "My Profile & Permissions", detail: "View granted shop tools", icon: UserRound },
-          { to: "/staff", label: "Notifications", detail: "New counter job alerts", icon: Bell },
-          { to: "/", label: "Customer Public App", detail: "Preview public kiosk", icon: ArrowLeft },
+          {
+            to: "/staff/clipboard",
+            label: "Floating Clipboard Manager",
+            detail: "Windows Companion & device license",
+            icon: Sparkles,
+          },
+          {
+            to: "/staff/profile",
+            label: "My Profile & Permissions",
+            detail: "View granted shop tools",
+            icon: UserRound,
+          },
+          {
+            to: "/staff",
+            label: "Notifications",
+            detail: "New counter job alerts",
+            icon: Bell,
+          },
+          {
+            to: "/",
+            label: "Customer Public App",
+            detail: "Preview public kiosk",
+            icon: ArrowLeft,
+          },
         ]}
       />
     </div>

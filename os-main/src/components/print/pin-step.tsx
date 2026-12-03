@@ -62,16 +62,18 @@ export function PinStep() {
 
   return (
     <div className="mx-auto flex min-h-[70vh] w-full max-w-md flex-col items-center justify-center px-4 py-8">
-        <div className="surface-card w-full px-6 py-8 text-center shadow-float">
+        <div className="apple-card w-full px-6 py-8 text-center shadow-[0_8px_32px_rgba(0,0,0,0.05)]">
           <img
             src={pinIllustration}
             alt="Print shop counter with a PIN keypad"
             width={912}
             height={800}
-            className="mx-auto -mt-2 w-44"
+            className="mx-auto -mt-2 w-40"
           />
-          <h1 className="mt-2 text-2xl font-extrabold">Enter Shop PIN</h1>
-          <p className="mx-auto mt-2 max-w-xs text-sm text-muted-foreground">
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#1D1D1F]">
+            Enter Shop PIN
+          </h1>
+          <p className="mx-auto mt-1.5 max-w-xs text-sm text-[#6E6E73]">
             Enter the 4-digit PIN provided by your print shop.
           </p>
 
@@ -95,10 +97,10 @@ export function PinStep() {
                 aria-label={`PIN digit ${index + 1}`}
                 disabled={checking}
                 className={cn(
-                  "size-16 rounded-3xl border-2 bg-card text-center text-2xl font-extrabold shadow-soft outline-none transition-all",
+                  "size-14 sm:size-16 rounded-2xl border-2 bg-[#F5F5F7]/70 text-center text-2xl font-bold text-[#1D1D1F] outline-none transition-all",
                   error
-                    ? "border-destructive"
-                    : "border-border focus:border-primary focus:shadow-glow",
+                    ? "border-[#FF3B30] bg-[#FF3B30]/5"
+                    : "border-[#E5E5EA] focus:border-[#007AFF] focus:bg-white focus:ring-2 focus:ring-[#007AFF]/20",
                 )}
               />
             ))}

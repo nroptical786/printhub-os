@@ -45,39 +45,39 @@ export function SpecialFeaturesOverview({ clipboardPath }: SpecialFeaturesOvervi
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         <Link
           to={clipboardPath}
-          className="group relative flex flex-col justify-between rounded-3xl border border-border/80 bg-card p-6 text-left shadow-soft transition-colors duration-150 hover:border-primary/50 hover:shadow-float focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 md:col-span-2 lg:col-span-2"
+          className="group relative flex flex-col justify-between rounded-[24px] border border-[#E5E5EA] bg-white p-6 text-left shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-all duration-150 hover:border-[#007AFF]/40 hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007AFF]/40 md:col-span-2 lg:col-span-2"
         >
           <div>
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <span className="inline-flex size-12 items-center justify-center rounded-2xl bg-primary-soft text-primary shadow-xs">
+              <span className="inline-flex size-12 items-center justify-center rounded-2xl bg-[#007AFF]/10 text-[#007AFF]">
                 <FloatingClipboardIcon className="size-6" />
               </span>
 
               <div className="flex flex-wrap items-center gap-2">
                 <Badge
                   variant="outline"
-                  className="border-border/70 text-[11px] font-semibold flex items-center gap-1"
+                  className="rounded-full border-[#E5E5EA] bg-[#F5F5F7] text-[11px] font-semibold text-[#1D1D1F] flex items-center gap-1"
                 >
-                  <Laptop className="size-3" /> Windows Desktop Companion
+                  <Laptop className="size-3" strokeWidth={1.75} /> Windows Desktop Companion
                 </Badge>
                 <Badge
                   className={cn(
-                    "border-none text-[11px] font-bold flex items-center gap-1",
+                    "rounded-full border-none text-[11px] font-semibold flex items-center gap-1",
                     entitled === false
-                      ? "bg-amber-500/15 text-amber-700"
-                      : "bg-emerald-500/15 text-emerald-700",
+                      ? "bg-[#FF9500]/12 text-[#B25000]"
+                      : "bg-[#34C759]/12 text-[#248A3D]",
                   )}
                 >
-                  {entitled === false ? <Lock className="size-3" /> : <Unlock className="size-3" />}
+                  {entitled === false ? <Lock className="size-3" strokeWidth={1.75} /> : <Unlock className="size-3" strokeWidth={1.75} />}
                   {planLabel}
                 </Badge>
               </div>
             </div>
 
-            <h2 className="mt-4 text-xl font-extrabold tracking-tight text-foreground group-hover:text-primary transition-colors">
+            <h2 className="mt-4 text-xl font-bold tracking-tight text-[#1D1D1F] group-hover:text-[#007AFF] transition-colors">
               Floating Clipboard Manager
             </h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-1.5 text-sm leading-relaxed text-[#6E6E73]">
               Edge-docked Windows floating quick bar that captures text, images, and copied file
               references across Notepad, Microsoft Word, WhatsApp, Chrome, and Print Hub with
               local-first storage and native drag-and-drop.
@@ -85,19 +85,19 @@ export function SpecialFeaturesOverview({ clipboardPath }: SpecialFeaturesOvervi
 
             {/* 3 Cohesive Category Preview Pills */}
             <div className="mt-5 grid grid-cols-3 gap-2.5">
-              <div className="rounded-2xl border border-border/60 bg-background/70 p-3">
-                <FloatingClipboardIcon className="size-4 text-primary" />
-                <p className="mt-1.5 text-xs font-bold text-foreground">Copy</p>
-                <p className="text-[11px] text-muted-foreground">Text history</p>
+              <div className="rounded-2xl border border-[#E5E5EA] bg-[#F5F5F7]/70 p-3">
+                <FloatingClipboardIcon className="size-4 text-[#007AFF]" />
+                <p className="mt-1.5 text-xs font-semibold text-[#1D1D1F]">Copy</p>
+                <p className="text-[11px] text-[#6E6E73]">Text history</p>
               </div>
-              <div className="rounded-2xl border border-border/60 bg-background/70 p-3">
-                <ImagesAndFilesIcon className="size-4 text-emerald-600" />
-                <p className="mt-1.5 text-xs font-bold text-foreground">Images & Files</p>
-                <p className="text-[11px] text-muted-foreground">Bitmaps & PDFs</p>
+              <div className="rounded-2xl border border-[#E5E5EA] bg-[#F5F5F7]/70 p-3">
+                <ImagesAndFilesIcon className="size-4 text-[#34C759]" />
+                <p className="mt-1.5 text-xs font-semibold text-[#1D1D1F]">Images & Files</p>
+                <p className="text-[11px] text-[#6E6E73]">Bitmaps & PDFs</p>
               </div>
-              <div className="rounded-2xl border border-border/60 bg-background/70 p-3">
-                <PinnedVaultIcon className="size-4 text-amber-600" />
-                <p className="mt-1.5 text-xs font-bold text-foreground">Pinned</p>
+              <div className="rounded-2xl border border-[#E5E5EA] bg-[#F5F5F7]/70 p-3">
+                <PinnedVaultIcon className="size-4 text-[#FF9500]" />
+                <p className="mt-1.5 text-xs font-semibold text-[#1D1D1F]">Pinned</p>
                 <p className="text-[11px] text-muted-foreground">Saved vault</p>
               </div>
             </div>

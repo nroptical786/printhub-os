@@ -70,19 +70,19 @@ function AdminOverview() {
         />
       </div>
 
-      <section className="mt-8 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <div className="glass rounded-4xl p-5 shadow-soft">
+      <section className="mt-7 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <div className="apple-card p-5">
           <div className="flex items-end justify-between">
             <div>
-              <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">
                 Network revenue
               </h2>
-              <p className="mt-1 text-2xl font-extrabold tracking-tight">
+              <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums text-[#1D1D1F]">
                 {formatINR(revenueSeries[revenueSeries.length - 1]!.revenue)}
               </p>
             </div>
-            <span className="flex items-center gap-1 rounded-full bg-success-soft px-3 py-1 text-xs font-bold text-success">
-              <TrendingUp className="size-3.5" /> {growth.toFixed(1)}%
+            <span className="flex items-center gap-1 rounded-full bg-[#34C759]/12 px-3 py-1 text-xs font-semibold text-[#248A3D]">
+              <TrendingUp className="size-3.5" strokeWidth={2} /> {growth.toFixed(1)}%
             </span>
           </div>
 
@@ -97,10 +97,10 @@ function AdminOverview() {
                   animate={{ scaleY: 1 }}
                   transition={{ delay: i * 0.06, type: "spring", stiffness: 120, damping: 18 }}
                   style={{ height: `${(point.revenue / max) * 100}%`, transformOrigin: "bottom" }}
-                  className="gradient-primary w-full rounded-t-2xl rounded-b-md shadow-glow"
+                  className="w-full rounded-t-xl rounded-b-md bg-[#007AFF]"
                   title={`${point.month}: ${formatINR(point.revenue)}`}
                 />
-                <span className="text-[11px] font-semibold text-muted-foreground">
+                <span className="text-[11px] font-medium text-[#6E6E73]">
                   {point.month}
                 </span>
               </div>
@@ -108,42 +108,42 @@ function AdminOverview() {
           </div>
         </div>
 
-        <div className="glass rounded-4xl p-5 shadow-soft">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="apple-card p-5">
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">
             Top shops this month
           </h2>
-          <div className="mt-4 space-y-3">
+          <div className="mt-4 space-y-2.5">
             {top.map((shop) => (
-              <div key={shop.id} className="flex items-center gap-3 rounded-3xl bg-card/70 p-3">
-                <span className="flex size-9 items-center justify-center rounded-2xl bg-primary-soft text-xs font-bold text-primary">
+              <div key={shop.id} className="flex items-center gap-3 rounded-2xl bg-[#F5F5F7] p-3">
+                <span className="flex size-9 items-center justify-center rounded-xl bg-[#007AFF]/10 text-xs font-bold text-[#007AFF]">
                   {shop.city.slice(0, 2).toUpperCase()}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold">{shop.name}</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="truncate text-sm font-semibold text-[#1D1D1F]">{shop.name}</p>
+                  <p className="text-xs text-[#6E6E73]">
                     {planLabel[shop.plan]} · {stateLabel[shop.state]}
                   </p>
                 </div>
-                <span className="text-sm font-bold">{formatINR(shop.revenueMonth)}</span>
+                <span className="text-sm font-bold tabular-nums text-[#1D1D1F]">{formatINR(shop.revenueMonth)}</span>
               </div>
             ))}
           </div>
           <Link
             to="/admin/shops"
-            className="mt-4 block rounded-3xl bg-primary-soft/60 px-4 py-3 text-center text-sm font-bold text-primary"
+            className="mt-4 block rounded-full bg-[#007AFF]/10 px-4 py-2.5 text-center text-xs font-semibold text-[#007AFF] hover:bg-[#007AFF]/15"
           >
             Manage all shops
           </Link>
         </div>
       </section>
 
-      <section className="mt-8">
-        <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-muted-foreground">
+      <section className="mt-7">
+        <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">
           Shop health
         </h2>
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {shops.map((shop) => (
-            <div key={shop.id} className="glass rounded-4xl p-4 shadow-soft">
+            <div key={shop.id} className="apple-card p-4">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold">{shop.name}</p>

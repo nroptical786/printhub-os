@@ -11,12 +11,17 @@ import {
   CreditCard,
   FileText,
   RefreshCw,
-  Search,
 } from "lucide-react";
 import { toast } from "sonner";
 
+import {
+  AppleCard,
+  AppleMetricTile,
+  AppleSearchBar,
+  AppleSegmentedControl,
+  AppleStatusPill,
+} from "@/components/apple-ui";
 import { OperatorHeader } from "@/components/shell/operator-shell";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -207,58 +212,43 @@ function OperatorInventory() {
       </div>
 
       {/* Overview Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="glass p-5 rounded-4xl border border-border shadow-soft">
-          <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-            <span>Total SKUs</span>
-            <Package className="size-4 text-primary" />
-          </div>
-          <p className="text-2xl font-black text-foreground mt-2">{items.length}</p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">Tracked materials</p>
-        </div>
-
-        <div className="glass p-5 rounded-4xl border border-border shadow-soft">
-          <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-            <span>Low Stock Alerts</span>
-            <AlertTriangle className="size-4 text-rose-500" />
-          </div>
-          <p className="text-2xl font-black text-rose-500 mt-2">{lowStockItems.length}</p>
-          <p className="text-[11px] text-rose-500/80 mt-0.5">Below reorder threshold</p>
-        </div>
-
-        <div className="glass p-5 rounded-4xl border border-border shadow-soft">
-          <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-            <span>Healthy Stock</span>
-            <CheckCircle2 className="size-4 text-emerald-500" />
-          </div>
-          <p className="text-2xl font-black text-emerald-500 mt-2">
-            {items.length - lowStockItems.length}
-          </p>
-          <p className="text-[11px] text-emerald-500/80 mt-0.5">Sufficient inventory</p>
-        </div>
-
-        <div className="glass p-5 rounded-4xl border border-border shadow-soft">
-          <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-            <span>Stock Valuation</span>
-            <span className="text-xs font-bold text-primary">INR</span>
-          </div>
-          <p className="text-2xl font-black text-foreground mt-2">
-            ₹{totalValue.toLocaleString("en-IN")}
-          </p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">Current consumable worth</p>
-        </div>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <AppleMetricTile
+          label="Total SKUs"
+          value={items.length}
+          icon={Package}
+          iconTone="bg-[#007AFF]/10 text-[#007AFF]"
+        />
+        <AppleMetricTile
+          label="Low Stock Alerts"
+          value={lowStockItems.length}
+          icon={AlertTriangle}
+          iconTone="bg-[#FF3B30]/10 text-[#FF3B30]"
+        />
+        <AppleMetricTile
+          label="Healthy Stock"
+          value={items.length - lowStockItems.length}
+          icon={CheckCircle2}
+          iconTone="bg-[#34C759]/12 text-[#248A3D]"
+        />
+        <AppleMetricTile
+          label="Stock Valuation"
+          value={`₹${totalValue.toLocaleString("en-IN")}`}
+          icon={CreditCard}
+          iconTone="bg-[#AF52DE]/12 text-[#8944AB]"
+        />
       </div>
 
       {/* Warning Banner if low stock */}
       {lowStockItems.length > 0 && (
-        <div className="p-4 rounded-3xl bg-rose-500/10 border border-rose-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-4 rounded-[20px] bg-[#FF3B30]/[0.07] border border-[#FF3B30]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <AlertTriangle className="size-5 text-rose-500 shrink-0" />
+            <AlertTriangle className="size-5 text-[#FF3B30] shrink-0" strokeWidth={1.75} />
             <div>
-              <p className="text-xs font-bold text-rose-600 dark:text-rose-400">
+              <p className="text-xs font-semibold text-[#D70015]">
                 Low Stock Warning: {lowStockItems.length} items require immediate restocking
               </p>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-[11px] text-[#6E6E73]">
                 {lowStockItems.map((i) => i.name).join(" • ")}
               </p>
             </div>
@@ -269,7 +259,7 @@ function OperatorInventory() {
               lowStockItems.forEach((i) => quickRestock(i.id, i.minThreshold * 2));
               toast.success("Restocked all low supplies to safe margins!");
             }}
-            className="bg-rose-500 hover:bg-rose-600 text-white font-bold rounded-2xl text-xs shrink-0"
+            className="min-h-[38px] bg-[#FF3B30] hover:bg-[#D70015] text-white font-semibold rounded-full px-4 text-xs shrink-0"
           >
             Restock All Low Items
           </Button>
@@ -277,103 +267,85 @@ function OperatorInventory() {
       )}
 
       {/* Filter and Search Bar */}
-      <div className="glass p-4 rounded-4xl border border-border shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-          {[
-            { key: "all", label: "All Items" },
-            { key: "paper", label: "Paper & Sheets" },
-            { key: "toner", label: "Toners & Ink" },
-            { key: "pvc_lamination", label: "PVC & Lamination" },
-            { key: "binding", label: "Binding & Spares" },
-          ].map((cat) => (
-            <button
-              key={cat.key}
-              onClick={() => setCategoryFilter(cat.key)}
-              className={`px-3.5 py-2 rounded-2xl font-semibold transition-all whitespace-nowrap ${categoryFilter === cat.key
-                  ? "gradient-primary text-white shadow-glow"
-                  : "bg-muted/40 hover:bg-muted text-muted-foreground"
-                }`}
-            >
-              {cat.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="relative w-full md:w-72">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search material or supplier..."
-            className="pl-10 h-10 rounded-2xl text-xs"
+      <AppleCard padding="sm" className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="overflow-x-auto pb-1 md:pb-0">
+          <AppleSegmentedControl
+            value={categoryFilter}
+            onChange={setCategoryFilter}
+            options={[
+              { value: "all", label: "All Items" },
+              { value: "paper", label: "Paper" },
+              { value: "toner", label: "Toners" },
+              { value: "pvc_lamination", label: "PVC & Lam" },
+              { value: "binding", label: "Binding" },
+            ]}
           />
         </div>
-      </div>
+
+        <AppleSearchBar
+          value={search}
+          onChange={setSearch}
+          placeholder="Search material or supplier..."
+          className="w-full md:w-72"
+        />
+      </AppleCard>
 
       {/* Inventory Items Table/Card Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filteredItems.map((item) => {
           const isLow = item.stock <= item.minThreshold;
           return (
-            <div
+            <AppleCard
               key={item.id}
-              className={`p-5 rounded-4xl border transition-all flex flex-col justify-between ${isLow
-                  ? "bg-rose-500/5 border-rose-500/30 shadow-sm"
-                  : "glass border-border/80 shadow-soft"
-                }`}
+              padding="md"
+              className={`flex flex-col justify-between ${isLow ? "border-[#FF3B30]/35 bg-[#FF3B30]/[0.02]" : ""}`}
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="font-bold text-sm text-foreground">{item.name}</h3>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      Supplier: <span className="font-semibold">{item.supplier}</span>
+                    <h3 className="font-semibold text-[15px] text-[#1D1D1F]">{item.name}</h3>
+                    <p className="text-xs text-[#6E6E73] mt-0.5">
+                      Supplier: <span className="font-medium text-[#1D1D1F]">{item.supplier}</span>
                     </p>
                   </div>
-                  <Badge
-                    variant="secondary"
-                    className={`text-[10px] font-bold uppercase shrink-0 ${isLow
-                        ? "bg-rose-500/15 text-rose-600 dark:text-rose-400"
-                        : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                      }`}
-                  >
+                  <AppleStatusPill tone={isLow ? "red" : "green"} dot>
                     {isLow ? "Low Stock" : "In Stock"}
-                  </Badge>
+                  </AppleStatusPill>
                 </div>
 
-                <div className="mt-4 grid grid-cols-3 gap-2 p-3 rounded-2xl bg-muted/40 text-center">
+                <div className="mt-4 grid grid-cols-3 gap-2 p-3 rounded-2xl bg-[#F5F5F7] text-center">
                   <div>
-                    <span className="text-[10px] text-muted-foreground uppercase font-bold block">
+                    <span className="text-[10px] text-[#8E8E93] uppercase font-semibold block">
                       Current
                     </span>
                     <span
-                      className={`text-lg font-black ${isLow ? "text-rose-500" : "text-foreground"}`}
+                      className={`text-lg font-bold tabular-nums ${isLow ? "text-[#FF3B30]" : "text-[#1D1D1F]"}`}
                     >
                       {item.stock}
                     </span>
-                    <span className="text-[10px] text-muted-foreground block truncate">
+                    <span className="text-[10px] text-[#6E6E73] block truncate">
                       {item.unit}
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-[10px] text-muted-foreground uppercase font-bold block">
+                    <span className="text-[10px] text-[#8E8E93] uppercase font-semibold block">
                       Safety Min
                     </span>
-                    <span className="text-lg font-bold text-muted-foreground">
+                    <span className="text-lg font-bold tabular-nums text-[#6E6E73]">
                       {item.minThreshold}
                     </span>
-                    <span className="text-[10px] text-muted-foreground block">Threshold</span>
+                    <span className="text-[10px] text-[#6E6E73] block">Threshold</span>
                   </div>
 
                   <div>
-                    <span className="text-[10px] text-muted-foreground uppercase font-bold block">
+                    <span className="text-[10px] text-[#8E8E93] uppercase font-semibold block">
                       Est. Value
                     </span>
-                    <span className="text-lg font-bold text-primary">
+                    <span className="text-lg font-bold tabular-nums text-[#007AFF]">
                       ₹{Math.round(item.stock * item.unitCost)}
                     </span>
-                    <span className="text-[10px] text-muted-foreground block">
+                    <span className="text-[10px] text-[#6E6E73] block">
                       ₹{item.unitCost}/unit
                     </span>
                   </div>
@@ -381,14 +353,14 @@ function OperatorInventory() {
               </div>
 
               {/* Quick Restock Buttons */}
-              <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between gap-2">
-                <span className="text-xs text-muted-foreground font-semibold">Quick Add:</span>
+              <div className="mt-4 pt-3 border-t border-[#E5E5EA] flex items-center justify-between gap-2">
+                <span className="text-xs text-[#6E6E73] font-medium">Quick Add:</span>
                 <div className="flex items-center gap-1.5">
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={() => quickRestock(item.id, 5)}
-                    className="h-8 px-2.5 text-xs rounded-xl"
+                    className="h-8 px-3 text-xs rounded-full border-[#E5E5EA] bg-[#F5F5F7] text-[#1D1D1F]"
                   >
                     +5
                   </Button>
@@ -396,20 +368,20 @@ function OperatorInventory() {
                     size="sm"
                     variant="outline"
                     onClick={() => quickRestock(item.id, 20)}
-                    className="h-8 px-2.5 text-xs rounded-xl"
+                    className="h-8 px-3 text-xs rounded-full border-[#E5E5EA] bg-[#F5F5F7] text-[#1D1D1F]"
                   >
                     +20
                   </Button>
                   <Button
                     size="sm"
                     onClick={() => setRestockItem(item)}
-                    className="h-8 px-3 text-xs gradient-primary text-white font-bold rounded-xl shadow-glow"
+                    className="h-8 px-3.5 text-xs bg-[#007AFF] hover:bg-[#0066CC] text-white font-semibold rounded-full"
                   >
                     Custom
                   </Button>
                 </div>
               </div>
-            </div>
+            </AppleCard>
           );
         })}
       </div>

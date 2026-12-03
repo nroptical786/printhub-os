@@ -16,8 +16,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { AppleCard, AppleStatusPill } from "@/components/apple-ui";
 import { OperatorHeader } from "@/components/shell/operator-shell";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -199,100 +199,93 @@ function OperatorStaffManagement() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                  {/* Staff List */}
-                  <div className="surface-card p-5 space-y-3">
-                    <div className="flex items-center justify-between pb-2 border-b border-border/60">
-                      <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-                        <Users className="size-4 text-primary" /> Shop Staff ({scopedStaff.length})
-                      </h2>
-                    </div>
-
-                    <div className="space-y-2">
-                        {
-                          scopedStaff.map((member) => {
-                            const isSelected = selectedStaff?.id === member.id;
-                            return (
-                                <button
-                  key={member.id}
-                  onClick={() => setSelectedId(member.id)}
-                                className={`w-full text-left p-4 rounded-3xl transition-all border ${isSelected
-                                      ? "bg-primary-soft/70 border-primary shadow-soft"
-                                      : "bg-background/60 hover:bg-muted/50 border-border/60"
-                                  }`}
-                              >
-                                  <div className="flex items-center justify-between gap-2">
-                                    <div>
-                                      <p className="font-bold text-sm text-foreground">{member.name}</p>
-                                      <p className="text-xs text-muted-foreground">{member.roleTitle}</p>
-                                    </div>
-                    <Badge
-                      variant="secondary"
-                      className={`text-[10px] font-bold uppercase border-none ${
-                        member.active
-                          ? "bg-success-soft text-success"
-                          : "bg-muted text-muted-foreground"
-                      }`}
-                    >
-                      {member.active ? "Active" : "Inactive"}
-                    </Badge>
-                  </div>
-                  <div className="mt-2.5 flex items-center justify-between text-[11px] text-muted-foreground pt-2 border-t border-border/40">
-                    <span>{member.permissions.length} Tools Enabled</span>
-                    <span>Last active: {member.lastActive}</span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Permission Editor */}
-        <div className="lg:col-span-2">
-          {selectedStaff ? (
-            <div className="surface-card p-6 space-y-6 shadow-soft">
-              <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-border/60">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-xl font-extrabold">{selectedStaff.name}</h2>
-                    <Badge className="bg-primary-soft text-primary border-none text-xs font-bold">
-                      {selectedStaff.roleTitle}
-                    </Badge>
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {selectedStaff.email} · Demo password: <code className="font-mono">{selectedStaff.password}</code>
-                  </p>
+              {/* Staff List */}
+              <AppleCard padding="md" className="space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-[#E5E5EA]">
+                  <h2 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93] flex items-center gap-2">
+                    <Users className="size-4 text-[#007AFF]" strokeWidth={1.75} /> Shop Staff ({scopedStaff.length})
+                  </h2>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="rounded-2xl text-xs gap-1.5"
-                    onClick={() => {
-                      resetStaffPassword(selectedStaff.id, "Staff@123");
-                      toast.success(`Demo password reset to Staff@123 for ${selectedStaff.name}`);
-                    }}
-                  >
-                                    <KeyRound className="size-3.5" /> Reset Password
-                                  </Button>
-                                  <div className="flex items-center gap-2">
-                                    <Label className="text-xs font-semibold">Active</Label>
-                                    <Switch
-                                      checked={selectedStaff.active}
-                                      onCheckedChange={() => {
-                                        toggleStaffActive(selectedStaff.id);
-                                        toast.info(`Updated status for ${selectedStaff.name}`);
-                                      }}
-                                    />
-                                  </div>
-                                </div>
-                              </div>
+                <div className="space-y-2">
+                  {scopedStaff.map((member) => {
+                    const isSelected = selectedStaff?.id === member.id;
+                    return (
+                      <button
+                        key={member.id}
+                        onClick={() => setSelectedId(member.id)}
+                        className={`w-full text-left p-3.5 rounded-2xl transition-all border ${
+                          isSelected
+                            ? "bg-[#007AFF]/[0.07] border-[#007AFF]/40 shadow-xs"
+                            : "bg-[#F5F5F7]/60 hover:bg-[#F5F5F7] border-[#E5E5EA]"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <p className="font-semibold text-sm text-[#1D1D1F]">{member.name}</p>
+                            <p className="text-xs text-[#6E6E73]">{member.roleTitle}</p>
+                          </div>
+                          <AppleStatusPill tone={member.active ? "green" : "gray"} dot>
+                            {member.active ? "Active" : "Inactive"}
+                          </AppleStatusPill>
+                        </div>
+                        <div className="mt-2.5 flex items-center justify-between text-[11px] text-[#6E6E73] pt-2 border-t border-[#E5E5EA]/70">
+                          <span>{member.permissions.length} Tools Enabled</span>
+                          <span>Last active: {member.lastActive}</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </AppleCard>
 
-                            <div>
-                              <div className="flex items-center justify-between mb-3">
-                                <div>
-                                    <h3 className="text-sm font-bold flex items-center gap-2">
-                                      <ShieldCheck className="size-4 text-primary" /> Granular Tool Permissions
+              {/* Permission Editor */}
+              <div className="lg:col-span-2">
+                {selectedStaff ? (
+                  <AppleCard padding="lg" className="space-y-6">
+                    <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#E5E5EA]">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h2 className="text-xl font-bold tracking-tight text-[#1D1D1F]">{selectedStaff.name}</h2>
+                          <AppleStatusPill tone="blue">
+                            {selectedStaff.roleTitle}
+                          </AppleStatusPill>
+                        </div>
+                        <p className="text-xs text-[#6E6E73] mt-0.5">
+                          {selectedStaff.email} · Demo password: <code className="font-mono text-[#1D1D1F]">{selectedStaff.password}</code>
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-3">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="min-h-[38px] rounded-full border-[#E5E5EA] bg-[#F5F5F7] text-xs font-semibold gap-1.5"
+                          onClick={() => {
+                            resetStaffPassword(selectedStaff.id, "Staff@123");
+                            toast.success(`Demo password reset to Staff@123 for ${selectedStaff.name}`);
+                          }}
+                        >
+                          <KeyRound className="size-3.5" strokeWidth={1.75} /> Reset Password
+                        </Button>
+                        <div className="flex items-center gap-2">
+                          <Label className="text-xs font-semibold text-[#1D1D1F]">Active</Label>
+                          <Switch
+                            checked={selectedStaff.active}
+                            onCheckedChange={() => {
+                              toggleStaffActive(selectedStaff.id);
+                              toast.info(`Updated status for ${selectedStaff.name}`);
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-3">
+                        <div>
+                          <h3 className="text-sm font-semibold text-[#1D1D1F] flex items-center gap-2">
+                            <ShieldCheck className="size-4 text-[#007AFF]" strokeWidth={1.75} /> Granular Tool Permissions
                                     </h3>
                                     <p className="text-xs text-muted-foreground">
                                       Disabled tools are hidden and blocked on the Staff dashboard and direct URLs.
@@ -341,16 +334,16 @@ function OperatorStaffManagement() {
                               </div>
                             </div>
 
-                            <div className="p-4 rounded-3xl bg-primary-soft/50 border border-primary/20 flex items-start gap-3 text-xs text-muted-foreground">
-                              <Lock className="size-4 text-primary shrink-0 mt-0.5" />
+                            <div className="p-4 rounded-2xl bg-[#007AFF]/[0.06] border border-[#007AFF]/15 flex items-start gap-3 text-xs text-[#6E6E73]">
+                              <Lock className="size-4 text-[#007AFF] shrink-0 mt-0.5" strokeWidth={1.75} />
                               <div>
-                                <p className="font-semibold text-foreground">Role & Shop Isolation</p>
+                                <p className="font-semibold text-[#1D1D1F]">Role & Shop Isolation</p>
                                 <p className="mt-0.5">
                                   Permissions persist in the shared demo store. Sign in as {selectedStaff.email} to verify tool gating live.
                                 </p>
                               </div>
                             </div>
-            </div>
+            </AppleCard>
           ) : null}
                   </div>
                 </div>

@@ -85,21 +85,21 @@ export function ShopToolsContainer() {
       {/* If a tool is active, show the active tool workspace with back button */}
       {activeTool ? (
         <div className="space-y-4">
-          <div className="surface-card flex flex-wrap items-center justify-between gap-3 p-4">
+          <div className="apple-card flex flex-wrap items-center justify-between gap-3 p-4">
             <button
               type="button"
               onClick={() => shopToolsStore.setActiveToolId(null)}
-              className="inline-flex items-center gap-2 text-xs font-bold text-foreground bg-secondary hover:bg-secondary/80 px-4 py-2 rounded-2xl border border-border/80 transition-colors shadow-xs"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] px-4 py-2 text-xs font-semibold text-[#1D1D1F] transition-colors hover:bg-[#E5E5EA]/70"
             >
-              <ArrowLeft className="size-4" />
+              <ArrowLeft className="size-4" strokeWidth={1.75} />
               <span>Back to Tools Catalog</span>
             </button>
 
-            <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+            <div className="flex items-center gap-2 text-xs font-medium text-[#6E6E73]">
               <span>Category:</span>
-              <span className="uppercase text-primary font-bold">{activeTool.category}</span>
-              <span className="text-border">/</span>
-              <span className="text-foreground font-bold">{activeTool.name}</span>
+              <span className="uppercase text-[#007AFF] font-semibold">{activeTool.category}</span>
+              <span className="text-[#D1D1D6]">/</span>
+              <span className="text-[#1D1D1F] font-semibold">{activeTool.name}</span>
             </div>
           </div>
 
@@ -188,21 +188,21 @@ export function ShopToolsContainer() {
             <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
               {/* Search Input */}
               <div className="relative w-full md:w-80">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-[#8E8E93]" strokeWidth={1.75} />
                 <input
                   type="text"
                   placeholder="Search tools (passport, merge, aadhaar, resize)..."
                   value={searchQuery}
                   onChange={(e) => shopToolsStore.setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 bg-card border border-border/80 focus:border-primary focus:ring-2 focus:ring-primary/20 text-xs text-foreground placeholder:text-muted-foreground rounded-2xl outline-none transition-all shadow-xs"
+                  className="h-11 w-full rounded-full border border-transparent bg-[#E5E5EA]/65 pl-10 pr-4 text-xs text-[#1D1D1F] placeholder:text-[#8E8E93] outline-none transition-all focus:border-[#007AFF]/40 focus:bg-white focus:ring-2 focus:ring-[#007AFF]/15"
                 />
               </div>
 
               {/* Status Indicator */}
-              <div className="hidden sm:flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-                <span className="inline-flex size-2 rounded-full bg-success" />
+              <div className="hidden sm:flex items-center gap-2 text-xs font-medium text-[#6E6E73]">
+                <span className="inline-flex size-2 rounded-full bg-[#34C759]" />
                 <span>
-                  Showing <strong className="text-foreground">{filteredTools.length}</strong> of{" "}
+                  Showing <strong className="text-[#1D1D1F]">{filteredTools.length}</strong> of{" "}
                   {ALL_TOOLS.length} tools
                 </span>
               </div>
@@ -220,13 +220,13 @@ export function ShopToolsContainer() {
                     type="button"
                     onClick={() => shopToolsStore.setSelectedCategory(cat.id)}
                     className={cn(
-                      "flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-semibold whitespace-nowrap transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+                      "flex min-h-[38px] items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007AFF]/40",
                       isSelected
-                        ? "gradient-primary text-primary-foreground font-bold shadow-soft"
-                        : "bg-card border border-border/80 text-muted-foreground hover:bg-accent/60 hover:text-foreground shadow-xs",
+                        ? "bg-[#007AFF] text-white shadow-[0_2px_10px_rgba(0,122,255,0.25)]"
+                        : "bg-white border border-[#E5E5EA] text-[#6E6E73] hover:bg-[#F5F5F7] hover:text-[#1D1D1F]",
                     )}
                   >
-                    <CatIcon size={15} strokeWidth={2} />
+                    <CatIcon size={15} strokeWidth={1.75} />
                     <span>{cat.name}</span>
                   </button>
                 );
@@ -235,30 +235,30 @@ export function ShopToolsContainer() {
           </div>
 
           {/* Active Category Header Banner */}
-          <div className="surface-card p-5 md:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="apple-card p-5 md:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary shadow-xs">
-                <ActiveCategoryIcon size={24} strokeWidth={2} />
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#007AFF]/10 text-[#007AFF]">
+                <ActiveCategoryIcon size={24} strokeWidth={1.75} />
               </span>
               <div>
-                <h2 className="text-lg font-bold text-foreground">
+                <h2 className="text-lg font-bold tracking-tight text-[#1D1D1F]">
                   {currentCategoryInfo.title}
                 </h2>
-                <p className="text-xs text-muted-foreground mt-0.5 max-w-2xl leading-relaxed">
+                <p className="text-xs text-[#6E6E73] mt-0.5 max-w-2xl leading-relaxed">
                   {currentCategoryInfo.description}
                 </p>
               </div>
             </div>
 
             <div className="shrink-0 flex items-center gap-2">
-              <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-primary-soft text-primary">
+              <span className="text-[11px] font-semibold px-3 py-1 rounded-full bg-[#007AFF]/10 text-[#007AFF]">
                 {filteredTools.length} {filteredTools.length === 1 ? "Tool" : "Tools"}
               </span>
             </div>
           </div>
 
           {/* Professional Tool Cards Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AnimatePresence>
               {filteredTools.map((tool, idx) => {
                 const isPermitted = hasPermission(tool.permissionKey);
@@ -267,9 +267,9 @@ export function ShopToolsContainer() {
                 return (
                   <motion.div
                     key={tool.id}
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: idx * 0.02, duration: 0.2 }}
+                    transition={{ delay: idx * 0.015, duration: 0.2 }}
                     onClick={() => {
                       if (!isPermitted) {
                         toast.error(`Tool access disabled for Staff account by Shop Admin.`);
@@ -278,10 +278,10 @@ export function ShopToolsContainer() {
                       shopToolsStore.setActiveToolId(tool.id);
                     }}
                     className={cn(
-                      "group relative rounded-3xl p-5 border text-left flex flex-col justify-between transition-all duration-200 cursor-pointer h-full",
+                      "group relative rounded-[20px] p-5 border text-left flex flex-col justify-between transition-all duration-150 cursor-pointer h-full",
                       isPermitted
-                          ? "bg-card border-border/80 hover:border-primary/50 hover:shadow-float shadow-soft"
-                          : "bg-muted/40 border-border/60 opacity-65 cursor-not-allowed",
+                          ? "bg-white border-[#E5E5EA] shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:border-[#007AFF]/40 hover:shadow-[0_6px_20px_rgba(0,0,0,0.06)]"
+                          : "bg-[#F5F5F7] border-[#E5E5EA] opacity-65 cursor-not-allowed",
                     )}
                   >
                     <div>
@@ -289,24 +289,24 @@ export function ShopToolsContainer() {
                       <div className="flex items-center justify-between mb-4">
                         <span
                           className={cn(
-                            "size-12 rounded-2xl flex items-center justify-center transition-colors duration-150",
+                            "size-11 rounded-2xl flex items-center justify-center transition-colors duration-150",
                             isPermitted
-                              ? "bg-primary-soft text-primary shadow-xs"
-                              : "bg-muted text-muted-foreground",
+                              ? "bg-[#007AFF]/10 text-[#007AFF]"
+                              : "bg-[#E5E5EA] text-[#8E8E93]",
                           )}
                         >
-                          <ToolIcon size={24} strokeWidth={2} />
+                          <ToolIcon size={22} strokeWidth={1.75} />
                         </span>
 
                         <div className="flex items-center gap-1.5">
                           {tool.badge && (
-                            <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-primary-soft text-primary border border-primary/20">
+                            <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#007AFF]/10 text-[#007AFF]">
                               {tool.badge}
                             </span>
                           )}
                           {!isPermitted && (
-                            <span className="flex items-center gap-1 text-[10px] font-bold text-amber-600 bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 rounded-full">
-                              <Lock className="size-3" />
+                            <span className="flex items-center gap-1 text-[10px] font-semibold text-[#B25000] bg-[#FF9500]/12 px-2.5 py-0.5 rounded-full">
+                              <Lock className="size-3" strokeWidth={1.75} />
                               <span>Disabled</span>
                             </span>
                           )}
@@ -314,18 +314,18 @@ export function ShopToolsContainer() {
                       </div>
 
                       {/* Tool Title and Description */}
-                      <h3 className="text-base font-bold text-foreground group-hover:text-primary transition-colors">
+                      <h3 className="text-[15px] font-semibold text-[#1D1D1F] group-hover:text-[#007AFF] transition-colors">
                         {tool.name}
                       </h3>
-                      <p className="mt-1.5 text-xs text-muted-foreground leading-relaxed line-clamp-2">
+                      <p className="mt-1 text-xs text-[#6E6E73] leading-relaxed line-clamp-2">
                         {tool.description}
                       </p>
                     </div>
 
                     {/* Card Footer */}
-                    <div className="mt-5 pt-3.5 border-t border-border/60 flex items-center justify-between text-xs font-semibold text-primary group-hover:text-primary transition-colors">
+                    <div className="mt-5 pt-3 border-t border-[#E5E5EA] flex items-center justify-between text-xs font-semibold text-[#007AFF]">
                       <span>{isPermitted ? "Launch Workspace" : "Access Restricted"}</span>
-                      <ChevronRight className="size-4 group-hover:translate-x-1 transition-transform" />
+                      <ChevronRight className="size-4 group-hover:translate-x-1 transition-transform" strokeWidth={1.75} />
                     </div>
                   </motion.div>
                 );

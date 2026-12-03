@@ -1,15 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { CheckCheck, IndianRupee, Trash2, X } from "lucide-react";
+import { CheckCheck, IndianRupee, Printer, Trash2, X } from "lucide-react";
 
+import {
+  AppleCard,
+  AppleEmptyState,
+  AppleSearchBar,
+  AppleSegmentedControl,
+} from "@/components/apple-ui";
 import { JobCard } from "@/components/operator/job-card";
 import { OperatorHeader } from "@/components/shell/operator-shell";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import { useOperator } from "@/lib/operator/store";
 import { statusFlow, statusLabel } from "@/lib/operator/types";
-import { cn } from "@/lib/utils";
 
 const title = "Print Centre — Shop OS operator";
 const description =
@@ -82,61 +86,34 @@ function OperatorJobs() {
     <div className="mx-auto w-full max-w-5xl px-4 pt-6 md:px-8 md:pt-10">
       <OperatorHeader title="Print Centre" subtitle={`${jobs.length} jobs in the system`} />
 
-      <Input
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search by token, job number, customer or file"
-        aria-label="Search jobs"
-        className="mt-5 h-12 rounded-3xl"
-      />
-
-      <div className="mt-3 flex flex-wrap gap-2">
-        {filters.map((f) => {
-          const active = filter === f;
-          const count = f === "all" ? jobs.length : jobs.filter((j) => j.status === f).length;
-          return (
-            <button
-              key={f}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setFilter(f)}
-              className={cn(
-                "rounded-3xl border px-4 py-2 text-xs font-bold transition-all active:scale-[0.97]",
-                active
-                  ? "gradient-primary border-transparent text-primary-foreground shadow-glow"
-                  : "border-border bg-card/70 text-muted-foreground hover:border-primary/40",
-              )}
-            >
-              {f === "all" ? "All" : statusLabel[f]} · {count}
-            </button>
-          );
-        })}
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <AppleSearchBar
+          value={query}
+          onChange={setQuery}
+          placeholder="Search by token, job number, customer or file"
+          className="flex-1"
+        />
+        <AppleSegmentedControl
+          value={dateFilter}
+          onChange={setDateFilter}
+          options={dateFilters}
+        />
       </div>
 
-      <div className="mt-2 flex flex-wrap gap-2">
-        {dateFilters.map(({ value, label }) => {
-          const active = dateFilter === value;
-          return (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setDateFilter(value)}
-              className={cn(
-                "rounded-3xl border px-4 py-2 text-xs font-bold transition-all active:scale-[0.97]",
-                active
-                  ? "border-primary/50 bg-primary-soft text-primary"
-                  : "border-border bg-card/70 text-muted-foreground hover:border-primary/40",
-              )}
-            >
-              {label}
-            </button>
-          );
-        })}
+      <div className="mt-3 overflow-x-auto pb-1">
+        <AppleSegmentedControl
+          value={filter}
+          onChange={setFilter}
+          options={filters.map((f) => ({
+            value: f,
+            label: f === "all" ? "All" : statusLabel[f],
+            count: f === "all" ? jobs.length : jobs.filter((j) => j.status === f).length,
+          }))}
+        />
       </div>
 
-      <div className="glass mt-4 flex flex-wrap items-center gap-3 rounded-4xl px-4 py-3 shadow-soft">
-        <label className="flex items-center gap-2 text-xs font-bold">
+      <AppleCard padding="sm" className="mt-4 flex flex-wrap items-center gap-3">
+        <label className="flex min-h-[36px] items-center gap-2 text-xs font-semibold text-[#1D1D1F]">
           <Checkbox
             checked={allSelected}
             onCheckedChange={(v) => setSelected(v ? filtered.map((j) => j.id) : [])}
@@ -144,46 +121,49 @@ function OperatorJobs() {
           />
           Select all
         </label>
-        <span className="text-xs text-muted-foreground">{selected.length} selected</span>
+        <span className="text-xs font-medium text-[#6E6E73]">{selected.length} selected</span>
         <div className="ml-auto flex flex-wrap gap-2">
           <Button
-            variant="hero"
             size="sm"
+            className="min-h-[36px] rounded-full bg-[#007AFF] px-3.5 text-xs font-semibold text-white hover:bg-[#0066CC]"
             disabled={selected.length === 0}
             onClick={() => runBulk(advanceJob)}
           >
-            <CheckCheck /> Advance
+            <CheckCheck className="size-3.5" strokeWidth={1.75} /> Advance
           </Button>
           <Button
-            variant="glass"
+            variant="outline"
             size="sm"
+            className="min-h-[36px] rounded-full border-[#E5E5EA] bg-[#F5F5F7] px-3.5 text-xs font-semibold text-[#1D1D1F]"
             disabled={selected.length === 0}
             onClick={() => runBulk(markPaid)}
           >
-            <IndianRupee /> Mark paid
+            <IndianRupee className="size-3.5" strokeWidth={1.75} /> Mark paid
           </Button>
           <Button
             variant="ghost"
             size="sm"
-            className="text-destructive"
+            className="min-h-[36px] rounded-full text-xs font-semibold text-[#FF3B30] hover:bg-[#FF3B30]/10"
             disabled={selected.length === 0}
             onClick={() => runBulk(cancelJob)}
           >
-            <Trash2 /> Delete
+            <Trash2 className="size-3.5" strokeWidth={1.75} /> Delete
           </Button>
           {selected.length > 0 && (
-            <Button variant="ghost" size="sm" onClick={() => setSelected([])}>
-              <X /> Clear
+            <Button variant="ghost" size="sm" className="min-h-[36px] rounded-full text-xs" onClick={() => setSelected([])}>
+              <X className="size-3.5" strokeWidth={1.75} /> Clear
             </Button>
           )}
         </div>
-      </div>
+      </AppleCard>
 
       <div className="mt-5 space-y-3">
         {filtered.length === 0 ? (
-          <p className="glass rounded-4xl p-6 text-sm text-muted-foreground">
-            No jobs match this filter.
-          </p>
+          <AppleEmptyState
+            icon={Printer}
+            title="No jobs match this filter"
+            description="Try clearing your search query or switching the status tab above."
+          />
         ) : (
           filtered.map((job) => (
             <div key={job.id} className="flex items-start gap-3">

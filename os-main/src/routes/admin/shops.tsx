@@ -194,10 +194,10 @@ function AdminShops() {
               aria-pressed={filter === f.value}
               onClick={() => setFilter(f.value)}
               className={cn(
-                "whitespace-nowrap rounded-3xl border px-4 py-2.5 text-sm font-semibold transition-all active:scale-[0.97]",
+                "whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold transition-all active:scale-[0.98]",
                 filter === f.value
-                  ? "gradient-primary border-transparent text-primary-foreground shadow-glow"
-                  : "border-border bg-card/70 text-muted-foreground hover:border-primary/40",
+                  ? "border-[#007AFF] bg-[#007AFF] text-white"
+                  : "border-[#E5E5EA] bg-white text-[#6E6E73] hover:text-[#1D1D1F]",
               )}
             >
               {f.label}
@@ -208,7 +208,7 @@ function AdminShops() {
 
       <div className="mt-5 space-y-3">
             {visible.map((shop) => (
-              <article key={shop.id} className="glass rounded-4xl p-5 shadow-soft">
+              <article key={shop.id} className="apple-card p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h2 className="truncate text-base font-bold">{shop.name}</h2>
@@ -243,11 +243,11 @@ function AdminShops() {
                       }),
                     ],
                   ].map(([label, value]) => (
-                    <div key={label} className="rounded-3xl bg-card/70 px-3 py-2.5">
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    <div key={label} className="rounded-2xl bg-[#F5F5F7] px-3 py-2.5">
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-[#6E6E73]">
                         {label}
                       </p>
-                      <p className="text-sm font-bold">{value}</p>
+                      <p className="text-sm font-bold tabular-nums text-[#1D1D1F]">{value}</p>
                     </div>
                   ))}
                 </div>

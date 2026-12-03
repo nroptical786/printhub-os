@@ -9,14 +9,13 @@ import {
   FileText,
   Printer,
   RotateCcw,
-  Search,
   Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { AppleCard, AppleMetricTile, AppleSearchBar } from "@/components/apple-ui";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useDemo } from "@/demo/store";
 import { useAuth } from "@/lib/auth";
 import { formatINR } from "@/lib/print/pricing";
@@ -64,74 +63,66 @@ export const Route = createFileRoute("/staff/")({
           <div className="mx-auto w-full max-w-6xl px-4 pt-6 md:px-8 md:pt-10 space-y-6">
             <header className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-primary">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#007AFF]">
                     {demoUser?.shopName || "Assigned Print Shop"}
                   </p>
-                  <h1 className="mt-1 text-2xl font-extrabold tracking-tight md:text-3xl">
+                  <h1 className="mt-1 text-[28px] leading-tight font-bold tracking-tight text-[#1D1D1F] md:text-[32px]">
                     Counter Terminal
                   </h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <p className="mt-1 text-sm text-[#6E6E73]">
                       Welcome, {demoUser?.name || "Staff"} · Process today&apos;s print jobs cleanly.
                     </p>
                   </div>
-                    <Button asChild variant="hero" size="sm" className="rounded-2xl gap-1.5">
+                    <Button asChild size="sm" className="min-h-[40px] rounded-full bg-[#007AFF] px-4 text-xs font-semibold text-white hover:bg-[#0066CC] gap-1.5">
                       <Link to="/staff/tools">
-                        <Sparkles className="size-4" /> Open Shop Tools
+                        <Sparkles className="size-3.5" strokeWidth={1.75} /> Open Shop Tools
                       </Link>
             </Button>
           </header>
 
-                {/* Metrics */}
+                {/* Metrics (Compact Apple Health-style KPI Tiles) */}
                 <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                  <div className="surface-card p-5">
-                    <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-                      <span>Pending</span>
-                      <Clock className="size-4 text-amber-500" />
-                    </div>
-                    <p className="mt-2 text-2xl font-extrabold">{pending.length}</p>
-                  </div>
-                      <div className="surface-card p-5">
-                        <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-                          <span>In Progress</span>
-                          <Printer className="size-4 text-primary" />
-                        </div>
-                        <p className="mt-2 text-2xl font-extrabold">{printing.length}</p>
-                      </div>
-                          <div className="surface-card p-5">
-                            <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-                              <span>Completed</span>
-                              <CheckCircle2 className="size-4 text-success" />
-                            </div>
-                            <p className="mt-2 text-2xl font-extrabold">{completed.length}</p>
-                          </div>
-                              <div className="surface-card p-5">
-                                <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-                                  <span>Needs Retry</span>
-                                  <AlertTriangle className="size-4 text-destructive" />
-                                </div>
-                                <p className="mt-2 text-2xl font-extrabold">{failed.length}</p>
-                              </div>
-                            </div>
+                  <AppleMetricTile
+                    label="Pending"
+                    value={pending.length}
+                    icon={Clock}
+                    iconTone="bg-[#FF9500]/12 text-[#B25000]"
+                  />
+                  <AppleMetricTile
+                    label="In Progress"
+                    value={printing.length}
+                    icon={Printer}
+                    iconTone="bg-[#007AFF]/10 text-[#007AFF]"
+                  />
+                  <AppleMetricTile
+                    label="Completed"
+                    value={completed.length}
+                    icon={CheckCircle2}
+                    iconTone="bg-[#34C759]/12 text-[#248A3D]"
+                  />
+                  <AppleMetricTile
+                    label="Needs Retry"
+                    value={failed.length}
+                    icon={AlertTriangle}
+                    iconTone="bg-[#FF3B30]/10 text-[#FF3B30]"
+                  />
+                </div>
 
                                     <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
                                       {/* Active Queue */}
-                                      <section className="surface-card p-5 space-y-4">
+                                      <AppleCard padding="md" className="space-y-4">
                                         <div className="flex flex-wrap items-center justify-between gap-2">
-                                          <h2 className="text-base font-extrabold">Active Print Queue</h2>
-                                          <Link to="/staff/queue" className="text-xs font-bold text-primary hover:underline">
+                                          <h2 className="text-[15px] font-semibold text-[#1D1D1F]">Active Print Queue</h2>
+                                          <Link to="/staff/queue" className="text-xs font-semibold text-[#007AFF] hover:underline">
                                             Full Queue →
                                           </Link>
                                         </div>
 
-                                        <div className="relative">
-                                          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                                          <Input
-                                            value={query}
-                                            onChange={(e) => setQuery(e.target.value)}
-                                            placeholder="Search token (e.g. B3N9), job #, or customer..."
-                                            className="h-11 rounded-2xl pl-10"
-                                          />
-                                        </div>
+                                        <AppleSearchBar
+                                          value={query}
+                                          onChange={setQuery}
+                                          placeholder="Search token (e.g. B3N9), job #, or customer..."
+                                        />
 
                                         {!hasPermission("print_queue") ? (
                                           <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-700">
@@ -219,16 +210,16 @@ export const Route = createFileRoute("/staff/")({
               ))}
                                                   </div>
           )}
-                                      </section>
+                                      </AppleCard>
 
                                               {/* Notifications & Quick Links */}
                                               <section className="space-y-4">
-                                                <div className="surface-card p-5 space-y-3">
-                                                  <h2 className="text-sm font-extrabold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-                                                    <Bell className="size-4 text-primary" /> Counter Alerts
+                                                <AppleCard padding="md" className="space-y-3">
+                                                  <h2 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93] flex items-center gap-2">
+                                                    <Bell className="size-4 text-[#007AFF]" strokeWidth={1.75} /> Counter Alerts
                                                   </h2>
                                                   {notifications.length === 0 ? (
-                                                    <p className="text-xs text-muted-foreground">All caught up.</p>
+                                                    <p className="text-xs text-[#6E6E73]">All caught up.</p>
                                                   ) : (
                                                     <div className="space-y-2">
                                                       {notifications.map((n) => (
@@ -236,19 +227,19 @@ export const Route = createFileRoute("/staff/")({
                                                           key={n.id}
                                                           type="button"
                                                           onClick={() => markNotificationRead(n.id)}
-                                                          className="w-full rounded-2xl border border-border/70 bg-background/60 p-3 text-left transition-colors hover:bg-muted/60"
+                                                          className="w-full rounded-2xl border border-[#E5E5EA] bg-[#F5F5F7]/60 p-3 text-left transition-colors hover:bg-[#F5F5F7]"
                                                         >
                                                           <div className="flex items-center justify-between gap-2">
-                                                            <p className="text-xs font-bold text-foreground">{n.title}</p>
-                                                            {!n.read && <span className="size-2 rounded-full bg-primary" />}
+                                                            <p className="text-xs font-semibold text-[#1D1D1F]">{n.title}</p>
+                                                            {!n.read && <span className="size-2 rounded-full bg-[#007AFF]" />}
                                                           </div>
-                                                          <p className="mt-0.5 text-[11px] text-muted-foreground">{n.body}</p>
+                                                          <p className="mt-0.5 text-[11px] text-[#6E6E73]">{n.body}</p>
                                                         </button>
                                                       ))}
                                                     </div>
-            )}
-                                            </div>
-                                        </section>
+                                                  )}
+                                                </AppleCard>
+                                              </section>
                                       </div>
                                     </div>
                                     );

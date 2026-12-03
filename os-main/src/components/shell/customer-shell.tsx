@@ -91,7 +91,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F]">
       <CustomerTopBar />
-      <main className="pb-28 md:pb-12">{children}</main>
+      <main className="pb-[calc(96px+env(safe-area-inset-bottom))] md:pb-12">{children}</main>
       <CustomerBottomNav />
     </div>
   );

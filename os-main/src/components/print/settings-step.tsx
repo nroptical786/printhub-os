@@ -25,31 +25,35 @@ export function PriceCard({
   ].filter((row) => row.value !== 0 || row.label === "Subtotal");
 
   return (
-    <div className="surface-card p-5">
-      <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Live price</p>
+    <div className="apple-card p-5">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">
+        Live price
+      </p>
       {!compact && (
         <dl className="mt-3 space-y-1.5">
           {rows.map((row) => (
             <div key={row.label} className="flex justify-between text-sm">
-              <dt className="text-muted-foreground">{row.label}</dt>
-              <dd className="font-semibold tabular-nums">{formatINR(row.value)}</dd>
+              <dt className="text-[#6E6E73]">{row.label}</dt>
+              <dd className="font-semibold tabular-nums text-[#1D1D1F]">
+                {formatINR(row.value)}
+              </dd>
             </div>
           ))}
         </dl>
       )}
-      <div className="mt-4 flex items-end justify-between border-t border-border/60 pt-4">
+      <div className="mt-4 flex items-end justify-between border-t border-[#E5E5EA] pt-4">
         <div>
-          <p className="text-xs font-semibold text-muted-foreground">
+          <p className="text-xs font-medium text-[#6E6E73]">
             {price.totalPages} pages · {price.sheets} sheets
           </p>
-          <p className="text-sm font-bold">Total payable</p>
+          <p className="text-sm font-semibold text-[#1D1D1F]">Total payable</p>
         </div>
         <motion.p
           key={price.total}
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ type: "spring", stiffness: 320, damping: 24 }}
-          className="text-3xl font-extrabold tabular-nums text-gradient"
+          className="text-3xl font-bold tracking-tight tabular-nums text-[#007AFF]"
         >
           {formatINR(price.total)}
         </motion.p>
@@ -71,10 +75,18 @@ export function SettingsStep() {
       footer={
         <div className="flex items-center gap-3 px-1">
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-semibold text-muted-foreground">Total</p>
-            <p className="truncate text-xl font-extrabold tabular-nums">{formatINR(price.total)}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-[#6E6E73]">
+              Total
+            </p>
+            <p className="truncate text-xl font-bold tabular-nums text-[#1D1D1F]">
+              {formatINR(price.total)}
+            </p>
           </div>
-          <Button variant="hero" size="xl" onClick={() => goTo("payment")}>
+          <Button
+            size="lg"
+            onClick={() => goTo("payment")}
+            className="min-h-[46px] rounded-full bg-[#007AFF] px-6 text-sm font-semibold text-white hover:bg-[#0066CC]"
+          >
             Continue to payment
           </Button>
         </div>

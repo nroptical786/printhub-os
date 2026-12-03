@@ -39,20 +39,28 @@ export function StepShell({
     <div className="mx-auto w-full max-w-4xl px-4 pb-36 pt-6 md:px-8 md:pb-16 md:pt-10">
       <div className="flex items-center gap-3">
         {onBack ? (
-          <Button variant="glass" size="icon" onClick={onBack} aria-label="Go back">
-            <ArrowLeft />
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={onBack}
+            aria-label="Go back"
+            className="size-11 shrink-0 rounded-full border-[#E5E5EA] bg-white text-[#1D1D1F] shadow-xs hover:bg-[#F5F5F7]"
+          >
+            <ArrowLeft className="size-4" strokeWidth={1.75} />
           </Button>
         ) : null}
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-xl font-extrabold md:text-2xl">{title}</h1>
+          <h1 className="truncate text-xl font-bold tracking-tight text-[#1D1D1F] md:text-2xl">
+            {title}
+          </h1>
           {subtitle && (
-            <p className="truncate text-xs text-muted-foreground md:text-sm">{subtitle}</p>
+            <p className="truncate text-xs text-[#6E6E73] md:text-sm">{subtitle}</p>
           )}
         </div>
       </div>
 
       <div
-        className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-primary-soft"
+        className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-[#E5E5EA]"
         role="progressbar"
         aria-valuenow={Math.round(progress)}
         aria-valuemin={0}
@@ -60,7 +68,7 @@ export function StepShell({
         aria-label="Print workflow progress"
       >
         <motion.div
-          className="gradient-primary h-full rounded-full"
+          className="h-full rounded-full bg-[#007AFF]"
           animate={{ width: `${progress}%` }}
           transition={{ type: "spring", stiffness: 200, damping: 30 }}
         />
@@ -68,8 +76,8 @@ export function StepShell({
 
       <div className="mt-6">{children}</div>
       {footer && (
-        <div className="sticky bottom-24 z-30 mt-8 md:bottom-4">
-          <div className="glass-strong rounded-4xl p-3 shadow-float">{footer}</div>
+        <div className="sticky bottom-[calc(88px+env(safe-area-inset-bottom))] z-30 mt-8 md:bottom-4">
+          <div className="liquid-glass-bar rounded-[24px] p-3">{footer}</div>
         </div>
       )}
     </div>
@@ -111,10 +119,10 @@ export function OptionGroup<T extends string | number>({
               aria-pressed={active}
               onClick={() => onChange(option.value)}
               className={cn(
-                "rounded-3xl border px-3 py-3 text-sm font-semibold transition-all active:scale-[0.97]",
+                "min-h-[48px] rounded-2xl border px-3 py-2.5 text-sm font-semibold transition-all active:scale-[0.98]",
                 active
-                  ? "gradient-primary border-transparent text-primary-foreground shadow-glow"
-                  : "border-border bg-card/70 text-foreground hover:border-primary/40 hover:bg-accent/60",
+                  ? "border-[#007AFF] bg-[#007AFF] text-white shadow-[0_4px_14px_rgba(0,122,255,0.28)]"
+                  : "border-[#E5E5EA] bg-white text-[#1D1D1F] hover:border-[#007AFF]/40 hover:bg-[#F5F5F7]",
               )}
             >
               <span className="block">{option.label}</span>
@@ -122,7 +130,7 @@ export function OptionGroup<T extends string | number>({
                 <span
                   className={cn(
                     "mt-0.5 block text-[11px] font-medium",
-                    active ? "text-primary-foreground/80" : "text-muted-foreground",
+                    active ? "text-white/80" : "text-[#6E6E73]",
                   )}
                 >
                   {option.hint}

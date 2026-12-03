@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
-  ChevronRight,
   ClipboardList,
   FileText,
   Globe,
@@ -16,8 +15,13 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import {
+  AppleCard,
+  AppleInsetList,
+  AppleInsetRow,
+  AppleStatusPill,
+} from "@/components/apple-ui";
 import { LogoMark } from "@/components/brand/logo";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -68,138 +72,131 @@ function ProfilePage() {
     ];
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-8 md:px-8 md:py-12 space-y-5">
-      {/* Guest / Active Account Card */}
-      <header className="surface-card flex flex-col items-center px-6 py-8 text-center shadow-float">
-        <LogoMark className="size-16" />
-        <div className="mt-4 flex items-center gap-2">
-          <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
+    <div className="mx-auto w-full max-w-2xl px-4 py-6 md:px-8 md:py-10 space-y-5">
+      {/* Apple ID-style Guest / Active Account Card */}
+      <AppleCard padding="lg" className="flex flex-col items-center text-center">
+        <LogoMark className="size-14" />
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <h1 className="text-2xl font-bold tracking-tight text-[#1D1D1F]">
             {user ? user.email : "Guest Customer"}
           </h1>
-          <Badge className="rounded-full bg-primary-soft text-primary border-none text-[10px] font-bold">
+          <AppleStatusPill tone="blue">
             {user ? roles[0]?.toUpperCase() : "PUBLIC"}
-          </Badge>
+          </AppleStatusPill>
         </div>
-        <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">
+        <p className="mt-1.5 max-w-sm text-sm text-[#6E6E73]">
           {user
             ? "You are signed into a Shop OS role account. You can still preview customer workflows."
             : "No login required to print documents. Track your tokens and manage preferences below."}
         </p>
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-          <Button asChild variant="hero" size="lg" className="rounded-2xl gap-2">
+          <Button asChild size="lg" className="min-h-[44px] rounded-full bg-[#007AFF] px-5 text-sm font-semibold text-white hover:bg-[#0066CC] gap-2">
             <Link to="/print">
-              <Printer className="size-4" /> Print Documents
+              <Printer className="size-4" strokeWidth={1.75} /> Print Documents
             </Link>
           </Button>
-          <Button asChild variant="glass" size="lg" className="rounded-2xl gap-2">
-              <a href="#orders">
-                <ClipboardList className="size-4" /> Orders ({customerOrders.length})
-          </a>
-        </Button>
-        {user && (
-          <Button
-            variant="outline"
-            size="lg"
-            className="rounded-2xl"
-            onClick={async () => {
-              await signOut();
-              toast.success("Signed out");
-            }}
-          >
-            Sign out
+          <Button asChild variant="outline" size="lg" className="min-h-[44px] rounded-full border-[#E5E5EA] bg-[#F5F5F7] px-5 text-sm font-semibold text-[#1D1D1F] hover:bg-[#E5E5EA]/70 gap-2">
+            <a href="#orders">
+              <ClipboardList className="size-4" strokeWidth={1.75} /> Orders ({customerOrders.length})
+            </a>
           </Button>
-        )}
-    </div>
-                </header >
+          {user && (
+            <Button
+              variant="outline"
+              size="lg"
+              className="min-h-[44px] rounded-full border-[#E5E5EA] bg-white px-5 text-sm font-semibold text-[#FF3B30] hover:bg-[#FF3B30]/5"
+              onClick={async () => {
+                await signOut();
+                toast.success("Signed out");
+              }}
+            >
+              Sign out
+            </Button>
+          )}
+        </div>
+      </AppleCard>
 
-    {/* Recent Order History Preview */ }
-        <section id="orders" className="surface-card p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-extrabold text-foreground flex items-center gap-2">
-              <User className="size-4 text-primary" /> My Print Orders ({customerOrders.length})
-            </h2>
-            <span className="text-xs font-semibold text-muted-foreground">Live Status</span>
-          </div>
-          {customerOrders.length === 0 ? (
-            <p className="text-xs text-muted-foreground py-2">
-              No orders submitted yet. Start a print job on the Print tab to receive a pickup token.
-            </p>
-          ) : (
-            <div className="space-y-2">
-              {customerOrders.map((order) => (
+      {/* Recent Order History Preview */}
+      <AppleCard padding="md" className="space-y-3">
+        <div id="orders" className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-[#1D1D1F] flex items-center gap-2">
+            <User className="size-4 text-[#007AFF]" strokeWidth={1.75} /> My Print Orders ({customerOrders.length})
+          </h2>
+          <span className="text-xs font-medium text-[#6E6E73]">Live Status</span>
+        </div>
+        {customerOrders.length === 0 ? (
+          <p className="py-2 text-xs text-[#6E6E73]">
+            No orders submitted yet. Start a print job on the Print tab to receive a pickup token.
+          </p>
+        ) : (
+          <div className="divide-y divide-[#E5E5EA]/70 overflow-hidden rounded-2xl border border-[#E5E5EA] bg-[#F5F5F7]/50">
+            {customerOrders.map((order) => (
               <div
                 key={order.id}
-                className="flex items-center justify-between rounded-2xl bg-muted/50 px-3.5 py-2.5 text-xs"
+                className="flex items-center justify-between px-3.5 py-2.5 text-xs"
               >
-                <div>
-                  <p className="font-bold text-foreground">
-                    Token <span className="text-primary font-mono font-extrabold">{order.token}</span> · {order.fileNames[0]}
+                <div className="min-w-0 pr-2">
+                  <p className="truncate font-semibold text-[#1D1D1F]">
+                    Token <span className="font-mono font-bold text-[#007AFF]">{order.token}</span> · {order.fileNames[0]}
                   </p>
-                  <p className="text-[11px] text-muted-foreground">{order.shopName} · {order.pages}p × {order.copies} copies</p>
+                  <p className="truncate text-[11px] text-[#6E6E73]">
+                    {order.shopName} · {order.pages}p × {order.copies} copies
+                  </p>
                 </div>
-                <Badge variant="secondary" className="capitalize font-bold">
-                  {order.status}
-                </Badge>
-              </div>
-          ))}
-      </div>
-        )
-}
-      </section >
-
-  {/* Support & App Info Rows */ }
-  < section className = "surface-card divide-y divide-border/70 overflow-hidden" >
-  {
-    rows.map(({ key, icon: Icon, label, detail }) => (
-      <button
-        key={key}
-        type="button"
-        onClick={() => setModal(key)}
-        className="flex w-full items-center justify-between px-5 py-4 text-left transition-colors hover:bg-muted/50"
-      >
-        <div className="flex items-center gap-3.5">
-          <span className="inline-flex size-10 items-center justify-center rounded-2xl bg-primary-soft text-primary">
-            <Icon className="size-4" />
-          </span>
-          <div>
-            <p className="text-sm font-bold text-foreground">{label}</p>
-            {detail && <p className="text-xs text-muted-foreground">{detail}</p>}
-          </div>
-        </div>
-        <ChevronRight className="size-4 text-muted-foreground" />
-      </button>
-    ))
-  }
-      </section >
-
-  {/* Unified Staff / Shop / Admin Login Link */ }
-  < section className = "surface-card flex flex-wrap items-center justify-between gap-3 p-5" >
-              <div>
-                <p className="text-sm font-extrabold text-foreground">Shop Owner, Staff, or Master Admin?</p>
-                <p className="text-xs text-muted-foreground">
-                  Sign in through the unified portal to manage queues, tools, and shops.
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="rounded-2xl gap-1.5"
-                  onClick={() => {
-                    resetDemoData();
-                    toast.success("Demo data reset");
-                  }}
+                <AppleStatusPill
+                  tone={order.status === "completed" ? "green" : order.status === "printing" ? "blue" : "amber"}
+                  className="capitalize"
                 >
-                  <RotateCcw className="size-3.5" /> Reset Demo
-                </Button>
-                <Button asChild variant="hero" size="sm" className="rounded-2xl gap-1.5">
-                  <Link to="/auth">
-                    <LogIn className="size-3.5" /> Sign In
-                  </Link>
-                </Button>
+                  {order.status}
+                </AppleStatusPill>
               </div>
-            </section >
+            ))}
+          </div>
+        )}
+      </AppleCard>
+
+      {/* Support & App Info Rows (iOS Settings Inset Grouped List) */}
+      <AppleInsetList title="Preferences & Support">
+        {rows.map(({ key, icon, label, detail }) => (
+          <AppleInsetRow
+            key={key}
+            icon={icon}
+            title={label}
+            subtitle={detail}
+            chevron
+            onClick={() => setModal(key)}
+          />
+        ))}
+      </AppleInsetList>
+
+      {/* Unified Staff / Shop / Admin Login Link */}
+      <AppleCard padding="md" className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-sm font-semibold text-[#1D1D1F]">Shop Owner, Staff, or Master Admin?</p>
+          <p className="text-xs text-[#6E6E73]">
+            Sign in through the unified portal to manage queues, tools, and shops.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="min-h-[40px] rounded-full border-[#E5E5EA] bg-[#F5F5F7] px-3.5 text-xs font-semibold text-[#1D1D1F] gap-1.5"
+            onClick={() => {
+              resetDemoData();
+              toast.success("Demo data reset");
+            }}
+          >
+            <RotateCcw className="size-3.5" strokeWidth={1.75} /> Reset Demo
+          </Button>
+          <Button asChild size="sm" className="min-h-[40px] rounded-full bg-[#1D1D1F] px-4 text-xs font-semibold text-white hover:bg-[#3A3A3C] gap-1.5">
+            <Link to="/auth">
+              <LogIn className="size-3.5" strokeWidth={1.75} /> Sign In
+            </Link>
+          </Button>
+        </div>
+      </AppleCard>
 
   {/* Interactive Modal for Support / Language / Terms / Privacy / About / Contact */ }
   < Dialog open = { modal !== null} onOpenChange = {(o) => !o && setModal(null)}>

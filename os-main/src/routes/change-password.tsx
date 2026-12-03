@@ -66,24 +66,28 @@ function ChangePasswordPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col justify-center px-4 py-10 md:py-16">
+    <div className="flex min-h-[calc(100vh-80px)] items-center justify-center bg-[#F5F5F7] px-4 py-10 md:py-16">
       <motion.div
-        initial={{ opacity: 0, y: 18 }}
+        initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45 }}
-        className="surface-card px-6 py-8"
+        transition={{ duration: 0.35 }}
+        className="w-full max-w-md rounded-[24px] border border-[#E5E5EA] bg-white px-6 py-8 shadow-[0_8px_32px_rgba(0,0,0,0.06)]"
       >
         <div className="flex flex-col items-center text-center">
-          <LogoMark className="size-14" />
-          <h1 className="mt-4 text-2xl font-extrabold">Set a new password</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
+          <LogoMark className="size-12" />
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-[#1D1D1F]">
+            Set a new password
+          </h1>
+          <p className="mt-1.5 text-sm text-[#6E6E73]">
             For security, the default password must be changed before you continue.
           </p>
         </div>
 
         <form className="mt-7 space-y-4" onSubmit={submit}>
-          <div className="space-y-2">
-            <Label htmlFor="new-password">New password</Label>
+          <div className="space-y-1.5">
+            <Label htmlFor="new-password" className="text-xs font-semibold text-[#1D1D1F]">
+              New password
+            </Label>
             <Input
               id="new-password"
               type="password"
@@ -92,10 +96,13 @@ function ChangePasswordPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"
+              className="h-11 rounded-xl border-[#E5E5EA] bg-[#F5F5F7]/60 focus:border-[#007AFF] focus:bg-white"
             />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="confirm-password">Confirm password</Label>
+          <div className="space-y-1.5">
+            <Label htmlFor="confirm-password" className="text-xs font-semibold text-[#1D1D1F]">
+              Confirm password
+            </Label>
             <Input
               id="confirm-password"
               type="password"
@@ -104,10 +111,16 @@ function ChangePasswordPage() {
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               autoComplete="new-password"
+              className="h-11 rounded-xl border-[#E5E5EA] bg-[#F5F5F7]/60 focus:border-[#007AFF] focus:bg-white"
             />
           </div>
-          <Button type="submit" variant="hero" size="xl" className="w-full" disabled={busy}>
-            {busy ? <Loader2 className="animate-spin" /> : <KeyRound />}
+          <Button
+            type="submit"
+            size="lg"
+            className="min-h-[46px] w-full rounded-full bg-[#007AFF] text-[14px] font-semibold text-white hover:bg-[#0066CC]"
+            disabled={busy}
+          >
+            {busy ? <Loader2 className="size-4 animate-spin" /> : <KeyRound className="size-4" strokeWidth={1.75} />}
             Update password
           </Button>
         </form>

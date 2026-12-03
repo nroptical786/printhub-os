@@ -577,20 +577,20 @@ function OperatorPrinters() {
         }
       />
 
-      <div className="glass mt-5 flex flex-wrap items-center justify-between gap-3 rounded-4xl p-4 text-xs shadow-soft">
+      <div className="apple-card mt-5 flex flex-wrap items-center justify-between gap-3 p-4 text-xs">
         <div className="flex items-start gap-3">
           {bridgeOnline ? (
-            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#34C759]" strokeWidth={2} />
           ) : (
-            <WifiOff className="mt-0.5 size-4 shrink-0 text-amber-600" />
+            <WifiOff className="mt-0.5 size-4 shrink-0 text-[#FF9500]" strokeWidth={2} />
           )}
           <div>
-            <p className="font-bold text-foreground">
+            <p className="font-semibold text-[#1D1D1F]">
               {bridgeOnline
                 ? `Desktop Companion Bridge Connected · ${detectedPrinters.length} Windows printer(s) detected`
                 : "Desktop Companion Bridge Offline"}
             </p>
-            <p className="text-muted-foreground">
+            <p className="text-[#6E6E73]">
               {bridgeOnline
                 ? "Real local printer status and capabilities are synced live from your Windows PC."
                 : "Launch & sign in to the Print Hub Desktop Companion to discover and sync local Windows printers."}
@@ -600,36 +600,36 @@ function OperatorPrinters() {
       </div>
 
       {/* SAVED REAL WINDOWS PRINTERS */}
-      <h2 className="mt-6 text-sm font-extrabold uppercase tracking-wider text-muted-foreground">
+      <h2 className="mt-6 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">
         Configured Windows Printers ({savedPrinters.length})
       </h2>
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         {savedPrinters.length === 0 ? (
-          <p className="glass rounded-4xl p-6 text-sm text-muted-foreground md:col-span-2">
-            No Windows printers configured yet. Click <strong>Add Printer</strong> to select from
+          <p className="apple-card p-6 text-sm text-[#6E6E73] md:col-span-2">
+            No Windows printers configured yet. Click <strong className="text-[#1D1D1F]">Add Printer</strong> to select from
             printers detected by the Desktop Companion and assign Color, Black &amp; White, or Both.
           </p>
         ) : (
           savedPrinters.map((printer) => (
-            <article key={printer.id} className="glass rounded-4xl p-5 shadow-soft">
+            <article key={printer.id} className="apple-card p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-base font-bold">{printer.name}</h3>
+                    <h3 className="text-[15px] font-semibold text-[#1D1D1F]">{printer.name}</h3>
                     {printer.isDefault && (
-                      <Badge className="gradient-primary text-primary-foreground border-none text-[10px] font-bold">
+                      <Badge className="rounded-full bg-[#007AFF] text-white border-none text-[10px] font-semibold">
                         <Star className="mr-1 size-3" /> Default
                       </Badge>
                     )}
                   </div>
-                  <p className="text-xs text-muted-foreground">{printer.model}</p>
+                  <p className="text-xs text-[#6E6E73]">{printer.model}</p>
                 </div>
                 <Badge
                   className={cn(
-                    "border-transparent capitalize",
+                    "rounded-full border-transparent capitalize font-semibold",
                     printer.connected
-                      ? "bg-emerald-500/15 text-emerald-700"
-                      : "bg-muted text-muted-foreground",
+                      ? "bg-[#34C759]/15 text-[#248A3D]"
+                      : "bg-[#8E8E93]/15 text-[#6E6E73]",
                   )}
                 >
                   {printer.connected ? "Connected" : "Disconnected"}

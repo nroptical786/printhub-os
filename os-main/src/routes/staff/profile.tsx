@@ -20,35 +20,35 @@ function StaffProfilePage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pt-6 md:px-8 md:pt-10 space-y-6">
-      <header className="surface-card flex flex-wrap items-center justify-between gap-4 p-6 shadow-float">
+      <header className="apple-card flex flex-wrap items-center justify-between gap-4 p-5 md:p-6">
         <div className="flex items-center gap-4">
-          <span className="inline-flex size-14 items-center justify-center rounded-3xl bg-primary-soft text-primary">
-            <UserCheck className="size-7" />
+          <span className="inline-flex size-14 items-center justify-center rounded-2xl bg-[#007AFF]/10 text-[#007AFF]">
+            <UserCheck className="size-7" strokeWidth={1.75} />
           </span>
           <div>
-            <h1 className="text-xl font-extrabold">{demoUser?.name || "Staff Member"}</h1>
-            <p className="text-xs text-muted-foreground">{demoUser?.email}</p>
-            <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-primary">
-              <Store className="size-3.5" /> {demoUser?.shopName || "PrintHub Central Express"}
+            <h1 className="text-xl font-bold tracking-tight text-[#1D1D1F]">{demoUser?.name || "Staff Member"}</h1>
+            <p className="text-xs text-[#6E6E73]">{demoUser?.email}</p>
+            <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-[#007AFF]">
+              <Store className="size-3.5" strokeWidth={1.75} /> {demoUser?.shopName || "PrintHub Central Express"}
             </p>
           </div>
         </div>
         <Button
           variant="outline"
-          className="rounded-2xl text-destructive gap-1.5"
+          className="min-h-[40px] rounded-full border-[#E5E5EA] bg-white text-xs font-semibold text-[#FF3B30] hover:bg-[#FF3B30]/5 gap-1.5"
           onClick={async () => {
             await signOut();
             toast.success("Signed out");
             void navigate({ to: "/auth" });
           }}
         >
-          <LogOut className="size-4" /> Sign Out
+          <LogOut className="size-4" strokeWidth={1.75} /> Sign Out
         </Button>
       </header>
 
-      <section className="surface-card p-6 space-y-3">
-        <h2 className="text-base font-extrabold">Assigned Tool Permissions</h2>
-        <p className="text-xs text-muted-foreground">
+      <section className="apple-card p-5 md:p-6 space-y-3">
+        <h2 className="text-[15px] font-semibold text-[#1D1D1F]">Assigned Tool Permissions</h2>
+        <p className="text-xs text-[#6E6E73]">
           Managed by your Shop Admin. Disabled tools are blocked across navigation and direct URLs.
         </p>
         <div className="grid gap-2.5 sm:grid-cols-2 pt-2">
@@ -57,11 +57,11 @@ function StaffProfilePage() {
             return (
               <div
                 key={item.key}
-                className="flex items-center justify-between rounded-2xl border border-border/80 px-4 py-3"
+                className="flex items-center justify-between rounded-2xl border border-[#E5E5EA] bg-[#F5F5F7]/50 px-4 py-3"
               >
                 <div>
-                  <p className="text-xs font-bold">{item.label}</p>
-                  <p className="text-[11px] text-muted-foreground">{item.description}</p>
+                  <p className="text-xs font-semibold text-[#1D1D1F]">{item.label}</p>
+                  <p className="text-[11px] text-[#6E6E73]">{item.description}</p>
                 </div>
                 <Badge
                   variant="secondary"

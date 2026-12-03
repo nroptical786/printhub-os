@@ -260,7 +260,7 @@ export function OperatorShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className={cn("transition-all duration-200", collapsed ? "md:pl-[92px]" : "md:pl-[262px]")}>
-        <main className="pb-28 md:pb-10">{children}</main>
+        <main className="pb-[calc(96px+env(safe-area-inset-bottom))] md:pb-10">{children}</main>
       </div>
 
       {/* Mobile Native iOS Bottom Tab Bar: Home, Queue (badge), Printers, More */}

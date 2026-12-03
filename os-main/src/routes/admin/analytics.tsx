@@ -59,27 +59,27 @@ function AdminAnalytics() {
         <StatCard label="Active shops" value={String(totals.active)} icon={Users} delay={0.15} />
       </div>
 
-      <section className="mt-8 glass rounded-4xl p-5 shadow-soft">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+      <section className="mt-7 apple-card p-5">
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">
           Job volume by month
         </h2>
-        <div className="mt-6 space-y-3">
+        <div className="mt-5 space-y-3">
           {revenueSeries.map((point, i) => (
             <div key={point.month} className="flex items-center gap-3">
-              <span className="w-10 text-xs font-bold text-muted-foreground">{point.month}</span>
-              <div className="h-8 flex-1 overflow-hidden rounded-2xl bg-primary-soft">
+              <span className="w-10 text-xs font-semibold text-[#6E6E73]">{point.month}</span>
+              <div className="h-7 flex-1 overflow-hidden rounded-full bg-[#F5F5F7]">
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${(point.jobs / maxJobs) * 100}%` }}
                   transition={{ delay: i * 0.06, type: "spring", stiffness: 120, damping: 20 }}
-                  className="gradient-primary flex h-full items-center justify-end rounded-2xl pr-3"
+                  className="flex h-full items-center justify-end rounded-full bg-[#007AFF] pr-3"
                 >
-                  <span className="text-[11px] font-bold text-primary-foreground">
+                  <span className="text-[11px] font-semibold tabular-nums text-white">
                     {point.jobs.toLocaleString("en-IN")}
                   </span>
                 </motion.div>
               </div>
-              <span className="w-24 text-right text-xs font-semibold">
+              <span className="w-24 text-right text-xs font-semibold tabular-nums text-[#1D1D1F]">
                 {formatINR(point.revenue)}
               </span>
             </div>
@@ -87,20 +87,20 @@ function AdminAnalytics() {
         </div>
       </section>
 
-      <section className="mt-4 glass rounded-4xl p-5 shadow-soft">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+      <section className="mt-4 apple-card p-5">
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">
           Revenue by city (this month)
         </h2>
-        <div className="mt-6 space-y-3">
+        <div className="mt-5 space-y-3">
           {byCity.map(([city, revenue], i) => (
             <div key={city} className="flex items-center gap-3">
-              <span className="w-24 truncate text-xs font-bold">{city}</span>
-              <div className="h-6 flex-1 overflow-hidden rounded-2xl bg-primary-soft">
+              <span className="w-24 truncate text-xs font-semibold text-[#1D1D1F]">{city}</span>
+              <div className="h-6 flex-1 overflow-hidden rounded-full bg-[#F5F5F7]">
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${(revenue / maxCity) * 100}%` }}
                   transition={{ delay: i * 0.06, type: "spring", stiffness: 120, damping: 20 }}
-                  className="gradient-primary h-full rounded-2xl"
+                  className="h-full rounded-full bg-[#007AFF]"
                 />
               </div>
               <span className="w-24 text-right text-xs font-semibold">{formatINR(revenue)}</span>

@@ -10,7 +10,7 @@ import {
 
 import { JobCard } from "@/components/operator/job-card";
 import { OperatorHeader } from "@/components/shell/operator-shell";
-import { Skeleton } from "@/components/ui/skeleton";
+import { AppleMetricTile } from "@/components/apple-ui";
 import { formatINR } from "@/lib/print/pricing";
 import { useOperator } from "@/lib/operator/store";
 import { statusLabel } from "@/lib/operator/types";
@@ -121,27 +121,23 @@ function OperatorDashboard() {
         showToolbar
       />
 
-      {/* 4-up KPI Summary Strip */}
-      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {/* 4-up Compact Apple Health-style KPI Summary Strip */}
+      <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {loading
           ? Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-[108px] rounded-[20px]" />
+              <div
+                key={i}
+                className="h-[84px] animate-pulse rounded-[20px] border border-[#E5E5EA] bg-white/80"
+              />
             ))
-          : stats.map(({ label, value, icon: Icon, iconTone }) => (
-              <div key={label} className="apple-card p-4 md:p-5">
-                <span
-                  className={cn(
-                    "inline-flex size-9 items-center justify-center rounded-xl",
-                    iconTone,
-                  )}
-                >
-                  <Icon className="size-4.5" strokeWidth={2.1} />
-                </span>
-                <p className="tabular-nums mt-3 text-2xl font-bold tracking-tight text-[#1D1D1F]">
-                  {value}
-                </p>
-                <p className="text-xs font-medium text-[#6E6E73]">{label}</p>
-              </div>
+          : stats.map(({ label, value, icon, iconTone }) => (
+              <AppleMetricTile
+                key={label}
+                label={label}
+                value={value}
+                icon={icon}
+                iconTone={iconTone}
+              />
             ))}
       </div>
 

@@ -51,49 +51,58 @@ function StaffQueuePage() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 pt-6 md:px-8 md:pt-10 space-y-5">
       <header>
-        <h1 className="text-2xl font-extrabold tracking-tight md:text-3xl">Print Queue</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <h1 className="text-[28px] leading-tight font-bold tracking-tight text-[#1D1D1F] md:text-[32px]">
+          Print Queue
+        </h1>
+        <p className="mt-1 text-sm text-[#6E6E73]">
           Transition jobs from Queued → Accepted → Preparing → Printing → Completed.
         </p>
       </header>
 
       <div className="flex flex-wrap gap-2">
-        {FILTERS.map((f) => (
-          <Button
-            key={f.key}
-            size="sm"
-            variant={filter === f.key ? "hero" : "outline"}
-            className="rounded-2xl"
-            onClick={() => setFilter(f.key)}
-          >
-            {f.label}
-          </Button>
-        ))}
+        {FILTERS.map((f) => {
+          const active = filter === f.key;
+          return (
+            <Button
+              key={f.key}
+              size="sm"
+              variant={active ? "default" : "outline"}
+              className={
+                active
+                  ? "min-h-[38px] rounded-full bg-[#007AFF] px-4 text-xs font-semibold text-white hover:bg-[#0066CC]"
+                  : "min-h-[38px] rounded-full border-[#E5E5EA] bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+              }
+              onClick={() => setFilter(f.key)}
+            >
+              {f.label}
+            </Button>
+          );
+        })}
       </div>
 
       <div className="space-y-3">
         {jobs.length === 0 ? (
-          <div className="surface-card py-12 text-center">
-            <CheckCircle2 className="mx-auto size-9 text-success/60" />
-            <p className="mt-2 text-sm font-bold">No jobs in this filter</p>
+          <div className="apple-card py-12 text-center">
+            <CheckCircle2 className="mx-auto size-9 text-[#34C759]" strokeWidth={1.75} />
+            <p className="mt-2 text-sm font-semibold text-[#1D1D1F]">No jobs in this filter</p>
           </div>
         ) : (
           jobs.map((job) => (
-            <div key={job.id} className="surface-card flex flex-wrap items-center justify-between gap-4 p-5">
+            <div key={job.id} className="apple-card flex flex-wrap items-center justify-between gap-4 p-4 md:p-5">
               <div className="flex items-start gap-3">
-                <div className="flex size-12 shrink-0 flex-col items-center justify-center rounded-2xl bg-primary-soft text-primary">
-                  <span className="text-[9px] font-bold uppercase">Token</span>
-                  <span className="text-xs font-extrabold">{job.token}</span>
+                <div className="flex size-12 shrink-0 flex-col items-center justify-center rounded-2xl bg-[#007AFF]/10 text-[#007AFF]">
+                  <span className="text-[9px] font-semibold uppercase">Token</span>
+                  <span className="text-xs font-bold font-mono">{job.token}</span>
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <p className="text-sm font-extrabold">{job.customerName}</p>
-                    <Badge variant="secondary" className="capitalize text-[10px] font-bold">
+                    <p className="text-sm font-semibold text-[#1D1D1F]">{job.customerName}</p>
+                    <Badge variant="secondary" className="rounded-full capitalize text-[10px] font-semibold">
                       {job.status}
                     </Badge>
                   </div>
-                  <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <FileText className="size-3.5" />
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-[#6E6E73]">
+                    <FileText className="size-3.5" strokeWidth={1.75} />
                     {job.fileNames.join(", ")} · {job.pages}p × {job.copies} · {job.paperSize}
                   </p>
                 </div>
