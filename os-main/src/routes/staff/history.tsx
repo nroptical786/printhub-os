@@ -4,7 +4,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useDemo } from "@/demo/store";
+import { useOperator } from "@/lib/operator/store";
 import { formatINR } from "@/lib/print/pricing";
 
 export const Route = createFileRoute("/staff/history")({
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/staff/history")({
 });
 
 function StaffHistoryPage() {
-  const { scopedJobs, retryFailedJob } = useDemo();
+  const { jobs: scopedJobs, setJobStatus } = useOperator();
   const past = scopedJobs.filter((j) =>
     ["completed", "failed", "cancelled"].includes(j.status),
   );
@@ -58,7 +58,7 @@ function StaffHistoryPage() {
                   variant="outline"
                   className="rounded-xl text-xs gap-1"
                   onClick={() => {
-                    retryFailedJob(job.id);
+                    setJobStatus(job.id, "queued");
                     toast.success("Job moved back to queue");
                   }}
                 >

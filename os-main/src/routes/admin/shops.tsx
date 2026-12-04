@@ -16,7 +16,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useDemo } from "@/demo/store";
 import { useAdmin } from "@/lib/admin/store";
 import { planLabel, stateLabel, type PlanTier, type ShopState } from "@/lib/admin/types";
 import { formatINR } from "@/lib/print/pricing";
@@ -54,35 +53,43 @@ const stateStyles: Record<ShopState, string> = {
 };
 
 function CreateShopDialog() {
-  const { createShop } = useDemo();
+  const { createShop } = useAdmin();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [owner, setOwner] = useState("");
   const [ownerEmail, setOwnerEmail] = useState("");
+  const [ownerPassword, setOwnerPassword] = useState("");
   const [city, setCity] = useState("Hyderabad");
   const [area, setArea] = useState("");
-  const [pin, setPin] = useState("5566");
   const [plan, setPlan] = useState<PlanTier>("starter");
+  const [submitting, setSubmitting] = useState(false);
 
-  const submit = () => {
-    if (!name.trim() || !owner.trim() || pin.trim().length !== 4) {
-      toast.error("Enter shop name, owner, and a 4-digit PIN");
+  const submit = async () => {
+    if (!name.trim() || !owner.trim() || !ownerEmail.includes("@") || ownerPassword.length < 8) {
+      toast.error("Enter shop name, owner name, valid email, and password (min 8 chars)");
       return;
     }
-    createShop({
-      name,
-      owner,
-      ownerEmail: ownerEmail || `${owner.toLowerCase().replace(/\s+/g, "")}@shopos.demo`,
-      city,
-      area: area || "Main Market",
-      pin,
-      plan,
+    setSubmitting(true);
+    const res = await createShop({
+      name: name.trim(),
+      ownerName: owner.trim(),
+      ownerEmail: ownerEmail.trim(),
+      ownerPassword,
+      city: city.trim() || "Hyderabad",
+      area: area.trim() || "Main Market",
+      planTier: plan,
     });
-    toast.success(`Created shop ${name}`);
+    setSubmitting(false);
+    if (!res.ok) {
+      toast.error(res.error || "Failed to create shop");
+      return;
+    }
+    toast.success(`Created shop ${name} · Initial PIN: ${res.initialPin ?? "generated"}`);
     setOpen(false);
     setName("");
     setOwner("");
     setOwnerEmail("");
+    setOwnerPassword("");
     setArea("");
   };
 
@@ -95,9 +102,9 @@ function CreateShopDialog() {
       </DialogTrigger>
       <DialogContent className="rounded-4xl max-w-md">
         <DialogHeader>
-          <DialogTitle>Create Demo Print Shop</DialogTitle>
+          <DialogTitle>Create Print Shop</DialogTitle>
           <DialogDescription>
-            Add a new partner shop to the SkipPrint network.
+            Add a new partner shop to the SkipPrint network. A 4-digit PIN and QR token are generated automatically.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3 py-2">
@@ -111,9 +118,13 @@ function CreateShopDialog() {
               <Input value={owner} onChange={(e) => setOwner(e.target.value)} placeholder="Arjun Rao" className="rounded-2xl" />
             </div>
             <div className="space-y-1">
-              <Label>4-Digit PIN</Label>
-              <Input value={pin} maxLength={4} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} className="rounded-2xl font-mono" />
+              <Label>Owner Email</Label>
+              <Input type="email" value={ownerEmail} onChange={(e) => setOwnerEmail(e.target.value)} placeholder="owner@shop.in" className="rounded-2xl" />
             </div>
+          </div>
+          <div className="space-y-1">
+            <Label>Initial Owner Password (min 8 chars)</Label>
+            <Input type="password" value={ownerPassword} onChange={(e) => setOwnerPassword(e.target.value)} placeholder="••••••••" className="rounded-2xl" />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
@@ -141,7 +152,9 @@ function CreateShopDialog() {
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={() => setOpen(false)} className="rounded-2xl">Cancel</Button>
-          <Button variant="hero" onClick={submit} className="rounded-2xl">Create Shop</Button>
+          <Button variant="hero" disabled={submitting} onClick={() => void submit()} className="rounded-2xl">
+            {submitting ? "Creating..." : "Create Shop"}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

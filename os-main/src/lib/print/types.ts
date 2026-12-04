@@ -23,7 +23,9 @@ export interface PageEdit {
   brightness: number;
   contrast: number;
   saturation: number;
+  lighting: number;
   grayscale: boolean;
+  cropInset: number; // 0..25%
 }
 
 export const defaultPageEdit: PageEdit = {
@@ -32,17 +34,21 @@ export const defaultPageEdit: PageEdit = {
   brightness: 100,
   contrast: 100,
   saturation: 100,
+  lighting: 100,
   grayscale: false,
+  cropInset: 0,
 };
 
 export interface PrintFile {
   id: string;
+  remoteFileId?: string;
   name: string;
   size: number;
   type: string;
   pages: number;
-  /** Data URL preview for images; undefined for documents. */
+  /** Data URL or Object URL preview for images/PDFs. */
   preview?: string | undefined;
+  rawFile?: File;
   edit: PageEdit;
 }
 
@@ -54,7 +60,7 @@ export interface PrintSettings {
   sides: Sides;
   margins: Margins;
   quality: Quality;
-  pagesPerSheet: 1 | 2 | 4 | 6 | 9 | 16;
+  pagesPerSheet: 1 | 2 | 3 | 4 | 6 | 9 | 16;
   collate: boolean;
   reverse: boolean;
   coverPage: boolean;
@@ -78,20 +84,45 @@ export const defaultSettings: PrintSettings = {
   notes: "",
 };
 
+export interface ShopPricingSpec {
+  bwSingle?: number;
+  bwDouble?: number;
+  colorSingle?: number;
+  colorDouble?: number;
+  binding?: number;
+  lamination?: number;
+  coverPage?: number;
+}
+
 export interface Shop {
   id: string;
+  slug?: string;
   pin: string;
   name: string;
   area: string;
+  city?: string;
   estimatedMinutes: number;
+  gstRate?: number;
+  gstEnabled?: boolean;
+  pricing?: ShopPricingSpec;
 }
 
-export type JobStatus = "queued" | "accepted" | "preparing" | "printing" | "completed";
+export type JobStatus =
+  | "received"
+  | "queued"
+  | "accepted"
+  | "preparing"
+  | "printing"
+  | "printed"
+  | "completed"
+  | "rejected";
 
 export interface Receipt {
+  jobId?: string;
   jobNumber: string;
   token: string;
-  createdAt: string;
+  trackingSecret?: string;
+  invoiceNumber?: string;
   total: number;
-  method: "cash";
+  createdAt: string;
 }

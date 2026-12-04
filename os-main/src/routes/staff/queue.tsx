@@ -5,10 +5,10 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useDemo } from "@/demo/store";
-import type { DemoJobStatus } from "@/demo/types";
 import { useAuth } from "@/lib/auth";
+import { useOperator } from "@/lib/operator/store";
 import { formatINR } from "@/lib/print/pricing";
+import type { JobStatus } from "@/lib/print/types";
 
 export const Route = createFileRoute("/staff/queue")({
   head: () => ({
@@ -17,19 +17,20 @@ export const Route = createFileRoute("/staff/queue")({
   component: StaffQueuePage,
 });
 
-const FILTERS: { key: "all" | DemoJobStatus; label: string }[] = [
+const FILTERS: { key: "all" | JobStatus; label: string }[] = [
   { key: "all", label: "All" },
+  { key: "received", label: "Received" },
   { key: "queued", label: "Queued" },
   { key: "accepted", label: "Accepted" },
-  { key: "preparing", label: "Preparing" },
   { key: "printing", label: "Printing" },
+  { key: "printed", label: "Printed" },
   { key: "failed", label: "Failed" },
 ];
 
 function StaffQueuePage() {
   const { hasPermission } = useAuth();
-  const { scopedJobs, advanceJob, markJobPaid, retryFailedJob, cancelJob } = useDemo();
-  const [filter, setFilter] = useState<"all" | DemoJobStatus>("all");
+  const { jobs: scopedJobs, advanceJob, markPaid, setJobStatus, cancelJob } = useOperator();
+  const [filter, setFilter] = useState<"all" | JobStatus>("all");
 
   if (!hasPermission("print_queue")) {
     return (
@@ -116,7 +117,7 @@ function StaffQueuePage() {
                     variant="outline"
                     className="rounded-xl text-xs"
                     onClick={() => {
-                      markJobPaid(job.id);
+                      markPaid(job.id);
                       toast.success("Marked paid");
                     }}
                   >
@@ -129,7 +130,7 @@ function StaffQueuePage() {
                     variant="hero"
                     className="rounded-xl text-xs gap-1"
                     onClick={() => {
-                      retryFailedJob(job.id);
+                      setJobStatus(job.id, "queued");
                       toast.success("Job re-queued");
                     }}
                   >

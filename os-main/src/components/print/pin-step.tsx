@@ -9,15 +9,33 @@ import { usePrintSession } from "@/lib/print/store";
 import { cn } from "@/lib/utils";
 
 export function PinStep() {
-  const { connect } = usePrintSession();
+  const { connect, connectWithQr } = usePrintSession();
   const [digits, setDigits] = useState(["", "", "", ""]);
   const [error, setError] = useState(false);
   const [checking, setChecking] = useState(false);
+  const [qrStatus, setQrStatus] = useState<"idle" | "resolving" | "invalid">("idle");
+  const [shopSlug, setShopSlug] = useState<string | undefined>(undefined);
   const inputs = useRef<Array<HTMLInputElement | null>>([]);
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const qr = params.get("qr");
+      const slug = params.get("shop") || undefined;
+      if (slug) setShopSlug(slug);
+      if (qr) {
+        setQrStatus("resolving");
+        void connectWithQr(qr).then((shop) => {
+          if (!shop) {
+            setQrStatus("invalid");
+            toast.error("This shop QR code is invalid or disabled. Enter shop PIN instead.");
+          }
+        });
+        return;
+      }
+    }
     inputs.current[0]?.focus();
-  }, []);
+  }, [connectWithQr]);
 
   const pin = digits.join("");
 
@@ -25,7 +43,7 @@ export function PinStep() {
     if (candidate.length !== 4) return;
     setChecking(true);
     setError(false);
-    const shop = await connect(candidate);
+    const shop = await connect(candidate, shopSlug);
     if (!shop) {
       setChecking(false);
       setError(true);
@@ -70,11 +88,13 @@ export function PinStep() {
             height={800}
             className="mx-auto -mt-2 w-40"
           />
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#1D1D1F]">
-            Enter Shop PIN
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#1D1D1F] dark:text-white">
+            {qrStatus === "resolving" ? "Connecting via Shop QR..." : "Enter Shop PIN"}
           </h1>
-          <p className="mx-auto mt-1.5 max-w-xs text-sm text-[#6E6E73]">
-            Enter the 4-digit PIN provided by your print shop.
+          <p className="mx-auto mt-1.5 max-w-xs text-sm text-[#6E6E73] dark:text-[#8E8E93]">
+            {qrStatus === "resolving"
+              ? "Verifying your shop QR access token..."
+              : "Enter the 4-digit PIN provided by your print shop."}
           </p>
 
           <motion.div

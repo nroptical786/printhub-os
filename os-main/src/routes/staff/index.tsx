@@ -16,8 +16,8 @@ import { toast } from "sonner";
 import { AppleCard, AppleMetricTile, AppleSearchBar } from "@/components/apple-ui";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useDemo } from "@/demo/store";
 import { useAuth } from "@/lib/auth";
+import { useOperator } from "@/lib/operator/store";
 import { formatINR } from "@/lib/print/pricing";
 
 export const Route = createFileRoute("/staff/")({
@@ -31,20 +31,19 @@ export const Route = createFileRoute("/staff/")({
 });
 
   function StaffOverviewPage() {
-    const { demoUser, hasPermission } = useAuth();
-    const { state, scopedJobs, advanceJob, markJobPaid, retryFailedJob, markNotificationRead } = useDemo();
+    const { user, demoUser, hasPermission } = useAuth();
+    const { jobs: scopedJobs, advanceJob, markPaid, setJobStatus } = useOperator();
     const [query, setQuery] = useState("");
 
     const pending = scopedJobs.filter((j) =>
-      ["queued", "accepted", "preparing"].includes(j.status),
+      ["received", "queued", "accepted", "preparing"].includes(j.status),
     );
     const printing = scopedJobs.filter((j) => j.status === "printing");
     const completed = scopedJobs.filter((j) => j.status === "completed");
     const failed = scopedJobs.filter((j) => j.status === "failed");
 
-    const notifications = state.notifications.filter(
-      (n) => n.role === "staff" && (!n.shopId || n.shopId === demoUser?.shopId),
-    );
+    const shopLabel = user?.shopName || demoUser?.shopName || "Assigned Print Shop";
+    const staffName = user?.name || demoUser?.name || "Staff";
 
     const visibleJobs = scopedJobs
       .filter((j) => j.status !== "completed" && j.status !== "cancelled")
@@ -64,13 +63,13 @@ export const Route = createFileRoute("/staff/")({
             <header className="flex flex-wrap items-end justify-between gap-3">
               <div>
                   <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#007AFF]">
-                    {demoUser?.shopName || "Assigned Print Shop"}
+                    {shopLabel}
                   </p>
                   <h1 className="mt-1 text-[28px] leading-tight font-bold tracking-tight text-[#1D1D1F] md:text-[32px]">
                     Counter Terminal
                   </h1>
                     <p className="mt-1 text-sm text-[#6E6E73]">
-                      Welcome, {demoUser?.name || "Staff"} · Process today&apos;s print jobs cleanly.
+                      Welcome, {staffName} · Process today&apos;s print jobs cleanly.
                     </p>
                   </div>
                     <Button asChild size="sm" className="min-h-[40px] rounded-full bg-[#007AFF] px-4 text-xs font-semibold text-white hover:bg-[#0066CC] gap-1.5">
@@ -160,7 +159,7 @@ export const Route = createFileRoute("/staff/")({
                                                             <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
                                                               <FileText className="size-3.5" />
                                                               {job.fileNames.join(", ")} · {job.pages}p × {job.copies} ·{" "}
-                                                              {job.colorMode === "color" ? "Color" : "B&W"}
+                                                              {job.color ? "Color" : "B&W"}
                                                             </p>
                                                           </div>
                                                       </div>
@@ -173,7 +172,7 @@ export const Route = createFileRoute("/staff/")({
                                                               variant="outline"
                                                               className="h-8 rounded-xl text-xs"
                                                               onClick={() => {
-                                                                markJobPaid(job.id);
+                                                                markPaid(job.id);
                                                                 toast.success(`Collected ${formatINR(job.total)}`);
                                                               }}
                                                             >
@@ -186,7 +185,7 @@ export const Route = createFileRoute("/staff/")({
                                                             variant="hero"
                                                             className="h-8 rounded-xl text-xs gap-1"
                                                             onClick={() => {
-                                                              retryFailedJob(job.id);
+                                                              setJobStatus(job.id, "queued");
                                                               toast.success(`Job ${job.token} re-queued`);
                                                             }}
                                                           >
@@ -218,23 +217,25 @@ export const Route = createFileRoute("/staff/")({
                                                   <h2 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93] flex items-center gap-2">
                                                     <Bell className="size-4 text-[#007AFF]" strokeWidth={1.75} /> Counter Alerts
                                                   </h2>
-                                                  {notifications.length === 0 ? (
+                                                  {pending.length === 0 ? (
                                                     <p className="text-xs text-[#6E6E73]">All caught up.</p>
                                                   ) : (
                                                     <div className="space-y-2">
-                                                      {notifications.map((n) => (
-                                                        <button
-                                                          key={n.id}
-                                                          type="button"
-                                                          onClick={() => markNotificationRead(n.id)}
-                                                          className="w-full rounded-2xl border border-[#E5E5EA] bg-[#F5F5F7]/60 p-3 text-left transition-colors hover:bg-[#F5F5F7]"
+                                                      {pending.slice(0, 4).map((j) => (
+                                                        <div
+                                                          key={j.id}
+                                                          className="w-full rounded-2xl border border-[#E5E5EA] bg-[#F5F5F7]/60 p-3 text-left"
                                                         >
                                                           <div className="flex items-center justify-between gap-2">
-                                                            <p className="text-xs font-semibold text-[#1D1D1F]">{n.title}</p>
-                                                            {!n.read && <span className="size-2 rounded-full bg-[#007AFF]" />}
+                                                            <p className="text-xs font-semibold text-[#1D1D1F]">
+                                                              Token {j.token} · {j.customerName}
+                                                            </p>
+                                                            <span className="size-2 rounded-full bg-[#007AFF]" />
                                                           </div>
-                                                          <p className="mt-0.5 text-[11px] text-[#6E6E73]">{n.body}</p>
-                                                        </button>
+                                                          <p className="mt-0.5 text-[11px] text-[#6E6E73]">
+                                                            {j.fileNames.join(", ")} · {formatINR(j.total)}
+                                                          </p>
+                                                        </div>
                                                       ))}
                                                     </div>
                                                   )}

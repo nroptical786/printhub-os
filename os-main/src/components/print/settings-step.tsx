@@ -63,8 +63,8 @@ export function PriceCard({
 }
 
 export function SettingsStep() {
-  const { files, settings, updateSettings, goTo } = usePrintSession();
-  const price = calculatePrice(files, settings);
+  const { files, settings, shop, updateSettings, goTo } = usePrintSession();
+  const price = calculatePrice(files, settings, shop);
 
   return (
     <StepShell
@@ -152,8 +152,16 @@ export function SettingsStep() {
               value={settings.colorMode}
               onChange={(colorMode) => updateSettings({ colorMode })}
               options={[
-                { value: "bw", label: "Black & White", hint: "₹2 / page" },
-                { value: "color", label: "Color", hint: "₹8 / page" },
+                {
+                  value: "bw",
+                  label: "Black & White",
+                  hint: `₹${shop?.pricing?.bwSingle ?? 2} / page`,
+                },
+                {
+                  value: "color",
+                  label: "Color",
+                  hint: `₹${shop?.pricing?.colorSingle ?? 10} / page`,
+                },
               ]}
             />
 
@@ -194,10 +202,10 @@ export function SettingsStep() {
             <OptionGroup
               label="Pages per sheet"
               value={settings.pagesPerSheet}
-              columns={3}
+              columns={4}
               onChange={(pagesPerSheet) => updateSettings({ pagesPerSheet })}
-              options={[1, 2, 4, 6, 9, 16].map((n) => ({
-                value: n as 1 | 2 | 4 | 6 | 9 | 16,
+              options={[1, 2, 3, 4, 6, 9, 16].map((n) => ({
+                value: n as 1 | 2 | 3 | 4 | 6 | 9 | 16,
                 label: String(n),
               }))}
             />
@@ -244,27 +252,59 @@ export function SettingsStep() {
 
         <div className="lg:sticky lg:top-6 lg:self-start">
           <div
-            className="surface-card mb-4 flex items-center justify-center p-6"
-            aria-label="Print preview"
+            className="apple-card mb-4 flex flex-col items-center justify-center p-6"
+            aria-label="Real-time print preview"
           >
+            <div className="mb-3 flex w-full items-center justify-between text-xs text-[#6E6E73]">
+              <span className="font-semibold uppercase tracking-wider">Live Sheet Preview</span>
+              <span>
+                {settings.paperSize} · {settings.orientation} · {settings.pagesPerSheet}-up
+              </span>
+            </div>
             <motion.div
               layout
-              className="flex items-center justify-center rounded-lg bg-card shadow-float"
+              className="flex items-center justify-center overflow-hidden rounded-lg border border-[#E5E5EA] bg-white shadow-md"
               style={{
-                width: settings.orientation === "portrait" ? 150 : 210,
-                height: settings.orientation === "portrait" ? 210 : 150,
+                width: settings.orientation === "portrait" ? 170 : 238,
+                height: settings.orientation === "portrait" ? 238 : 170,
+                padding: settings.margins === "none" ? 2 : settings.margins === "wide" ? 14 : 7,
                 filter: settings.colorMode === "bw" ? "grayscale(1)" : "none",
               }}
             >
               <div
-                className="grid h-full w-full gap-1 p-2"
+                className="grid h-full w-full gap-1"
                 style={gridStyle(settings.pagesPerSheet)}
               >
-                {Array.from({ length: settings.pagesPerSheet }).map((_, i) => (
-                  <span key={i} className="rounded-sm bg-primary-soft" />
-                ))}
+                {Array.from({ length: settings.pagesPerSheet }).map((_, i) => {
+                  const sourceFile = files[i % Math.max(1, files.length)];
+                  return (
+                    <div
+                      key={i}
+                      className="flex items-center justify-center overflow-hidden rounded-[3px] border border-[#E5E5EA]/80 bg-[#F5F5F7]"
+                    >
+                      {sourceFile?.preview ? (
+                        <img
+                          src={sourceFile.preview}
+                          alt={sourceFile.name}
+                          className="h-full w-full object-contain"
+                          style={{
+                            transform: `rotate(${sourceFile.edit.rotate}deg) scaleX(${sourceFile.edit.flipH ? -1 : 1})`,
+                            filter: `brightness(${sourceFile.edit.brightness}%) contrast(${sourceFile.edit.contrast}%) saturate(${sourceFile.edit.grayscale ? 0 : sourceFile.edit.saturation}%)`,
+                          }}
+                        />
+                      ) : (
+                        <span className="text-[9px] font-bold text-[#6E6E73] px-1 truncate">
+                          {sourceFile ? `P${i + 1} · ${sourceFile.name.slice(0, 8)}` : `Page ${i + 1}`}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </motion.div>
+            <p className="mt-3 text-[11px] text-[#6E6E73]">
+              {price.sheets} physical sheet{price.sheets === 1 ? "" : "s"} · {settings.copies} cop{settings.copies === 1 ? "y" : "ies"}
+            </p>
           </div>
           <PriceCard price={price} />
         </div>

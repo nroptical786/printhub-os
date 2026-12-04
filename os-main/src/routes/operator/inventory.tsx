@@ -1,21 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
-  Package,
   AlertTriangle,
-  Plus,
-  ArrowUpDown,
   CheckCircle2,
-  Droplet,
-  Layers,
   CreditCard,
-  FileText,
-  RefreshCw,
+  Package,
 } from "lucide-react";
 import { toast } from "sonner";
 
 import {
   AppleCard,
+  AppleEmptyState,
   AppleMetricTile,
   AppleSearchBar,
   AppleSegmentedControl,
@@ -30,12 +25,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useDemo } from "@/demo/store";
-import type { DemoInventoryItem } from "@/demo/types";
+import { apiFetch } from "@/lib/api";
 
 export const Route = createFileRoute("/operator/inventory")({
   head: () => ({
@@ -166,25 +159,76 @@ const INITIAL_INVENTORY: InventoryItem[] = [
 
 const STORAGE_KEY = "printhub_operator_inventory";
 
-function OperatorInventory() {
-  const { state, currentShop, restockInventory } = useDemo();
-  const items = state.inventory.filter((it) => !currentShop || it.shopId === currentShop.id);
+interface InventoryItem {
+  id: string;
+  name: string;
+  category: "paper" | "toner" | "pvc_lamination" | "binding";
+  stock: number;
+  minThreshold: number;
+  unit: string;
+  unitCost: number;
+  supplier: string;
+}
 
+function OperatorInventory() {
+  const [items, setItems] = useState<InventoryItem[]>([]);
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
-  const [restockItem, setRestockItem] = useState<DemoInventoryItem | null>(null);
+  const [restockItem, setRestockItem] = useState<InventoryItem | null>(null);
   const [restockQty, setRestockQty] = useState("10");
 
-  const quickRestock = (id: string, qty: number) => {
-    restockInventory(id, qty);
-    toast.success(`Added +${qty} to stock!`);
+  const loadInventory = useCallback(async () => {
+    const res = await apiFetch<{
+      ok: boolean;
+      items?: Array<{
+        id: string;
+        name: string;
+        category: InventoryItem["category"];
+        stock: number;
+        min_threshold: number;
+        unit: string;
+        unit_cost: string | number;
+        supplier: string;
+      }>;
+    }>("/api/operator/inventory");
+    if (res.ok && res.data.items) {
+      setItems(
+        res.data.items.map((it) => ({
+          id: it.id,
+          name: it.name,
+          category: it.category,
+          stock: it.stock,
+          minThreshold: it.min_threshold,
+          unit: it.unit,
+          unitCost: Number(it.unit_cost),
+          supplier: it.supplier,
+        })),
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadInventory();
+  }, [loadInventory]);
+
+  const quickRestock = async (id: string, qty: number) => {
+    const res = await apiFetch(`/api/operator/inventory/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ delta: qty }),
+    });
+    if (res.ok) {
+      toast.success(`Added +${qty} to stock!`);
+      await loadInventory();
+    } else {
+      toast.error(res.data.error || "Restock failed");
+    }
   };
 
-  const handleCustomRestock = () => {
+  const handleCustomRestock = async () => {
     if (!restockItem) return;
     const qty = Number(restockQty);
     if (qty > 0) {
-      quickRestock(restockItem.id, qty);
+      await quickRestock(restockItem.id, qty);
       setRestockItem(null);
       setRestockQty("10");
     }

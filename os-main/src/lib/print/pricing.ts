@@ -1,12 +1,11 @@
-import type { PrintFile, PrintSettings } from "./types";
+import type { PrintFile, PrintSettings, Shop } from "./types";
 
-/** Shop rate card. In later phases this comes from the shop's pricing config. */
 export const rates = {
   bwPerPage: 2,
-  colorPerPage: 8,
-  paper: { A4: 0.5, Letter: 0.5, Legal: 0.8, A3: 1.6 },
-  qualityMultiplier: { draft: 0.85, standard: 1, high: 1.25 },
-  duplexDiscount: 0.1,
+  colorPerPage: 10,
+  paper: { A4: 0, Letter: 0, Legal: 0, A3: 0 },
+  qualityMultiplier: { draft: 1, standard: 1, high: 1 },
+  duplexDiscount: 0,
   gstRate: 0.18,
   coverPage: 5,
 } as const;
@@ -23,28 +22,46 @@ export interface PriceBreakdown {
   total: number;
 }
 
-export function calculatePrice(files: PrintFile[], s: PrintSettings): PriceBreakdown {
-  const docPages = files.reduce((sum, f) => sum + f.pages, 0);
-  const totalPages = docPages * s.copies;
-  const sheetsPerCopy = Math.ceil(docPages / s.pagesPerSheet) / (s.sides === "double" ? 2 : 1);
-  const sheets = Math.max(1, Math.ceil(sheetsPerCopy * s.copies));
+export function calculatePrice(
+  files: PrintFile[],
+  s: PrintSettings,
+  shop?: Shop | null,
+): PriceBreakdown {
+  const sourcePages = Math.max(1, files.reduce((sum, f) => sum + f.pages, 0));
+  const nUp = Math.max(1, s.pagesPerSheet || 1);
+  const logicalPages = Math.max(1, Math.ceil(sourcePages / nUp)) * Math.max(1, s.copies);
+  const sheets = s.sides === "double" ? Math.ceil(logicalPages / 2) : logicalPages;
 
-  const perPage = s.colorMode === "color" ? rates.colorPerPage : rates.bwPerPage;
-  const printing = totalPages * perPage * rates.qualityMultiplier[s.quality];
-  const paper = sheets * rates.paper[s.paperSize];
-  const extras = (s.coverPage ? rates.coverPage : 0) * s.copies;
-  const discount = s.sides === "double" ? printing * rates.duplexDiscount : 0;
+  const p = shop?.pricing ?? {};
+  const bwSingle = Number(p.bwSingle ?? 2);
+  const bwDouble = Number(p.bwDouble ?? 3);
+  const colorSingle = Number(p.colorSingle ?? 10);
+  const colorDouble = Number(p.colorDouble ?? 16);
+  const coverRate = Number(p.coverPage ?? 5);
 
-  const subtotal = printing + paper + extras - discount;
-  const gst = subtotal * rates.gstRate;
+  let perPageRate = bwSingle;
+  if (s.colorMode === "bw") {
+    perPageRate = s.sides === "double" ? bwDouble / 2 : bwSingle;
+  } else {
+    perPageRate = s.sides === "double" ? colorDouble / 2 : colorSingle;
+  }
+
+  const sizeMultiplier = s.paperSize === "A3" ? 2 : 1;
+  const printing = logicalPages * perPageRate * sizeMultiplier;
+  const extras = s.coverPage ? coverRate * Math.max(1, s.copies) : 0;
+  const subtotal = printing + extras;
+
+  const gstEnabled = shop?.gstEnabled ?? true;
+  const gstRate = shop?.gstRate ?? 0.18;
+  const gst = gstEnabled ? subtotal * gstRate : 0;
 
   return {
     sheets,
-    totalPages,
+    totalPages: logicalPages,
     printing: round(printing),
-    paper: round(paper),
+    paper: 0,
     extras: round(extras),
-    discount: round(discount),
+    discount: 0,
     subtotal: round(subtotal),
     gst: round(gst),
     total: round(subtotal + gst),
@@ -65,6 +82,6 @@ export function formatINR(amount: number) {
 
 export function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }

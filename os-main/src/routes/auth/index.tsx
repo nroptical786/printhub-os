@@ -11,36 +11,39 @@ import {
   Printer,
   ShieldCheck,
   Store,
+  User,
   UserCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { AppleSegmentedControl } from "@/components/apple-ui";
 import { Logo } from "@/components/brand/logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { DEMO_ACCOUNTS } from "@/demo/seed";
-import { useAuth } from "@/lib/auth";
+import { IS_DEMO_LOGIN_ENABLED } from "@/lib/api";
+import { DEMO_ACCOUNTS, useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/auth/")({
   head: () => ({
     meta: [
-      { title: "Sign In — SkipPrint Demo" },
+      { title: "Sign In — SkipPrint" },
       {
         name: "description",
         content:
-          "Unified SkipPrint sign-in portal for Master Admin, Shop Admin, and Staff demo accounts.",
+          "Sign in or create a SkipPrint account for Shop Owners, Staff, Customers, and Master Admin.",
       },
     ],
   }),
   component: UnifiedAuthPage,
 });
 
-const ROLE_REDIRECT: Record<"admin" | "operator" | "staff", string> = {
+const ROLE_REDIRECT: Record<"admin" | "operator" | "staff" | "customer", string> = {
   admin: "/admin",
-  operator: "/operator",
+  operator: "/operator/jobs",
   staff: "/staff",
+  customer: "/print",
 };
 
 const DEMO_CARDS = [
@@ -68,9 +71,14 @@ const DEMO_CARDS = [
 ];
 
 function UnifiedAuthPage() {
-  const { signInWithEmail, signInAsDemo, user, roles, signOut } = useAuth();
+  const { signInWithEmail, registerAccount, signInAsDemo, user, roles, signOut } = useAuth();
   const navigate = useNavigate();
 
+  const [mode, setMode] = useState<"signin" | "register">("signin");
+  const [accountType, setAccountType] = useState<"operator" | "customer">("operator");
+  const [name, setName] = useState("");
+  const [shopName, setShopName] = useState("");
+  const [city, setCity] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -78,14 +86,10 @@ function UnifiedAuthPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleUseDemo = async (roleKey: "admin" | "operator" | "staff") => {
-    const acct = DEMO_ACCOUNTS[roleKey];
-    setEmail(acct.email);
-    setPassword(acct.password);
-    setErrorMsg(null);
+    if (!IS_DEMO_LOGIN_ENABLED) return;
     setSubmitting(true);
-    await new Promise((r) => setTimeout(r, 220));
     await signInAsDemo(roleKey);
-    toast.success(`Signed in as ${acct.name}`);
+    toast.success(`Signed in (sandbox demo)`);
     setSubmitting(false);
     void navigate({ to: ROLE_REDIRECT[roleKey] });
   };
@@ -95,35 +99,61 @@ function UnifiedAuthPage() {
     setErrorMsg(null);
 
     const cleanEmail = email.trim();
-    if (!cleanEmail) {
-      setErrorMsg("Email address is required.");
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       setErrorMsg("Please enter a valid email address.");
       return;
     }
-    if (!password) {
-      setErrorMsg("Password is required.");
+    if (!password || (mode === "register" && password.length < 8)) {
+      setErrorMsg(
+        mode === "register"
+          ? "Password must be at least 8 characters."
+          : "Password is required.",
+      );
       return;
     }
 
     setSubmitting(true);
-    await new Promise((r) => setTimeout(r, 220));
-    const res = await signInWithEmail(cleanEmail, password);
-    setSubmitting(false);
-
-    if (!res.ok) {
-      setErrorMsg(res.error);
-      toast.error(res.error);
-      return;
+    if (mode === "signin") {
+      const res = await signInWithEmail(cleanEmail, password);
+      setSubmitting(false);
+      if (!res.ok) {
+        setErrorMsg(res.error);
+        toast.error(res.error);
+        return;
+      }
+      toast.success(`Welcome back, ${res.account.name}`);
+      void navigate({ to: ROLE_REDIRECT[res.account.role] });
+    } else {
+      if (!name.trim()) {
+        setSubmitting(false);
+        setErrorMsg("Full name is required.");
+        return;
+      }
+      if (accountType === "operator" && !shopName.trim()) {
+        setSubmitting(false);
+        setErrorMsg("Shop name is required for Shop Owner accounts.");
+        return;
+      }
+      const res = await registerAccount({
+        name: name.trim(),
+        email: cleanEmail,
+        password,
+        role: accountType,
+        shopName: accountType === "operator" ? shopName.trim() : undefined,
+        city: accountType === "operator" ? city.trim() : undefined,
+      });
+      setSubmitting(false);
+      if (!res.ok) {
+        setErrorMsg(res.error);
+        toast.error(res.error);
+        return;
+      }
+      toast.success(`Account created! Welcome to SkipPrint, ${res.account.name}`);
+      void navigate({ to: ROLE_REDIRECT[res.account.role] });
     }
-
-    toast.success(`Welcome back, ${res.account.name}`);
-    void navigate({ to: ROLE_REDIRECT[res.account.role] });
   };
 
-  const currentRole = roles[0] as "admin" | "operator" | "staff" | undefined;
+  const currentRole = roles[0] as "admin" | "operator" | "staff" | "customer" | undefined;
 
   return (
     <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] dark:bg-black dark:text-[#F5F5F7] px-4 py-6 md:px-8 md:py-10">
@@ -132,17 +162,23 @@ function UnifiedAuthPage() {
         <header className="liquid-glass-bar flex flex-wrap items-center justify-between gap-3 rounded-[22px] px-4 py-3 md:px-5">
           <div className="flex items-center gap-3">
             <Link to="/" aria-label="SkipPrint Home">
-              <Logo subtitle="Staff & Admin" />
+              <Logo subtitle="Counter & Document OS" />
             </Link>
-            <span className="rounded-full bg-[#007AFF]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#007AFF]">
-              Demo Portal
-            </span>
           </div>
           <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="sm" className="min-h-[40px] rounded-full text-xs font-medium text-[#1D1D1F] hover:bg-black/[0.04]">
+            <Button
+              asChild
+              variant="ghost"
+              size="sm"
+              className="min-h-[40px] rounded-full text-xs font-medium text-[#1D1D1F] hover:bg-black/[0.04] dark:text-white dark:hover:bg-white/10"
+            >
               <Link to="/">Customer Home</Link>
             </Button>
-            <Button asChild size="sm" className="min-h-[40px] rounded-full bg-[#007AFF] px-4 text-xs font-semibold text-white hover:bg-[#0066CC] gap-1.5">
+            <Button
+              asChild
+              size="sm"
+              className="min-h-[40px] rounded-full bg-[#007AFF] px-4 text-xs font-semibold text-white hover:bg-[#0066CC] gap-1.5"
+            >
               <Link to="/print">
                 <Printer className="size-3.5" strokeWidth={1.75} /> Guest Print
               </Link>
@@ -156,22 +192,26 @@ function UnifiedAuthPage() {
             <div className="flex items-center gap-3">
               <CheckCircle2 className="size-5 text-[#007AFF] shrink-0" strokeWidth={1.75} />
               <div>
-                <p className="text-sm font-semibold text-[#1D1D1F]">
+                <p className="text-sm font-semibold">
                   Signed in as {user.email} ({currentRole})
                 </p>
-                <p className="text-xs text-[#6E6E73]">
-                  Jump directly to your dashboard or switch to another demo account below.
+                <p className="text-xs text-[#6E6E73] dark:text-[#8E8E93]">
+                  Open your dashboard or sign out to switch accounts.
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <Button asChild size="sm" className="min-h-[40px] rounded-full bg-[#007AFF] px-4 text-xs font-semibold text-white hover:bg-[#0066CC]">
+              <Button
+                asChild
+                size="sm"
+                className="min-h-[40px] rounded-full bg-[#007AFF] px-4 text-xs font-semibold text-white hover:bg-[#0066CC]"
+              >
                 <Link to={ROLE_REDIRECT[currentRole]}>Open Dashboard</Link>
               </Button>
               <Button
                 variant="outline"
                 size="sm"
-                className="min-h-[40px] rounded-full border-[#E5E5EA] bg-white text-xs font-semibold text-[#1D1D1F]"
+                className="min-h-[40px] rounded-full border-[#E5E5EA] bg-white text-xs font-semibold text-[#1D1D1F] dark:border-white/15 dark:bg-[#1C1C1E] dark:text-white"
                 onClick={async () => {
                   await signOut();
                   toast.success("Signed out");
@@ -183,22 +223,107 @@ function UnifiedAuthPage() {
           </div>
         )}
 
-        <div className="grid gap-6 lg:grid-cols-[1fr_1.15fr] lg:items-start">
-          {/* Left: Apple ID-style Unified Sign-In Card */}
-          <section className="rounded-[24px] border border-[#E5E5EA] bg-white p-6 shadow-[0_4px_24px_rgba(0,0,0,0.04)] md:p-8">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#007AFF]">
+        <div
+          className={
+            IS_DEMO_LOGIN_ENABLED
+              ? "grid gap-6 lg:grid-cols-[1fr_1.15fr] lg:items-start"
+              : "mx-auto max-w-md"
+          }
+        >
+          {/* Unified Production Sign-In / Registration Card */}
+          <section className="rounded-[24px] border border-[#E5E5EA] bg-white p-6 shadow-[0_4px_24px_rgba(0,0,0,0.04)] dark:border-white/10 dark:bg-[#1C1C1E] md:p-8">
+            <div className="mb-5">
+              <AppleSegmentedControl
+                fullWidth
+                value={mode}
+                onChange={(v) => {
+                  setMode(v);
+                  setErrorMsg(null);
+                }}
+                options={[
+                  { value: "signin", label: "Sign In" },
+                  { value: "register", label: "Create Account" },
+                ]}
+              />
+            </div>
+
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#007AFF] dark:text-[#0A84FF]">
               SkipPrint Account
             </p>
-            <h1 className="mt-1.5 text-[26px] leading-tight font-bold tracking-tight text-[#1D1D1F]">
-              Sign in to SkipPrint
+            <h1 className="mt-1 text-[24px] leading-tight font-bold tracking-tight">
+              {mode === "signin" ? "Sign in to SkipPrint" : "Create your SkipPrint account"}
             </h1>
-            <p className="mt-1 text-sm text-[#6E6E73]">
-              One sign-in portal for Master Admin, Shop Admin, and Staff. Role routing happens automatically.
+            <p className="mt-1 text-xs text-[#6E6E73] dark:text-[#8E8E93]">
+              {mode === "signin"
+                ? "Production authentication for Shop Owners, Staff, Customers, and Master Admin."
+                : "Register a real Shop Owner counter or Customer account."}
             </p>
 
-            <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
+              {mode === "register" && (
+                <>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold">Account Type</Label>
+                    <AppleSegmentedControl
+                      fullWidth
+                      value={accountType}
+                      onChange={setAccountType}
+                      options={[
+                        { value: "operator", label: "Shop Owner" },
+                        { value: "customer", label: "Customer" },
+                      ]}
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="auth-name" className="text-xs font-semibold">
+                      Full Name
+                    </Label>
+                    <div className="relative">
+                      <User className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#8E8E93]" strokeWidth={1.75} />
+                      <Input
+                        id="auth-name"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="Your full name"
+                        className="h-11 rounded-xl border-[#E5E5EA] bg-[#F5F5F7]/60 pl-10 text-[14px] dark:border-white/10 dark:bg-[#2C2C2E]"
+                      />
+                    </div>
+                  </div>
+
+                  {accountType === "operator" && (
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="space-y-1.5">
+                        <Label htmlFor="auth-shop" className="text-xs font-semibold">
+                          Shop Name
+                        </Label>
+                        <Input
+                          id="auth-shop"
+                          value={shopName}
+                          onChange={(e) => setShopName(e.target.value)}
+                          placeholder="e.g. Apex Print Centre"
+                          className="h-11 rounded-xl border-[#E5E5EA] bg-[#F5F5F7]/60 text-[14px] dark:border-white/10 dark:bg-[#2C2C2E]"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="auth-city" className="text-xs font-semibold">
+                          City
+                        </Label>
+                        <Input
+                          id="auth-city"
+                          value={city}
+                          onChange={(e) => setCity(e.target.value)}
+                          placeholder="Hyderabad"
+                          className="h-11 rounded-xl border-[#E5E5EA] bg-[#F5F5F7]/60 text-[14px] dark:border-white/10 dark:bg-[#2C2C2E]"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+
               <div className="space-y-1.5">
-                <Label htmlFor="auth-email" className="text-xs font-semibold text-[#1D1D1F]">
+                <Label htmlFor="auth-email" className="text-xs font-semibold">
                   Email address
                 </Label>
                 <div className="relative">
@@ -209,14 +334,14 @@ function UnifiedAuthPage() {
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@shopos.demo"
-                    className="h-11 rounded-xl border-[#E5E5EA] bg-[#F5F5F7]/60 pl-10 text-[14px] focus:border-[#007AFF] focus:bg-white"
+                    placeholder="you@example.com"
+                    className="h-11 rounded-xl border-[#E5E5EA] bg-[#F5F5F7]/60 pl-10 text-[14px] dark:border-white/10 dark:bg-[#2C2C2E]"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="auth-password" className="text-xs font-semibold text-[#1D1D1F]">
+                <Label htmlFor="auth-password" className="text-xs font-semibold">
                   Password
                 </Label>
                 <div className="relative">
@@ -224,17 +349,17 @@ function UnifiedAuthPage() {
                   <Input
                     id="auth-password"
                     type={showPassword ? "text" : "password"}
-                    autoComplete="current-password"
+                    autoComplete={mode === "signin" ? "current-password" : "new-password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter password"
-                    className="h-11 rounded-xl border-[#E5E5EA] bg-[#F5F5F7]/60 pl-10 pr-10 text-[14px] focus:border-[#007AFF] focus:bg-white"
+                    placeholder={mode === "register" ? "Min 8 characters" : "Enter password"}
+                    className="h-11 rounded-xl border-[#E5E5EA] bg-[#F5F5F7]/60 pl-10 pr-10 text-[14px] dark:border-white/10 dark:bg-[#2C2C2E]"
                   />
                   <button
                     type="button"
                     aria-label={showPassword ? "Hide password" : "Show password"}
                     onClick={() => setShowPassword((v) => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8E8E93] hover:text-[#1D1D1F]"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8E8E93] hover:text-[#1D1D1F] dark:hover:text-white"
                   >
                     {showPassword ? <EyeOff className="size-4" strokeWidth={1.75} /> : <Eye className="size-4" strokeWidth={1.75} />}
                   </button>
@@ -244,7 +369,7 @@ function UnifiedAuthPage() {
               {errorMsg && (
                 <div
                   role="alert"
-                  className="rounded-xl border border-[#FF3B30]/25 bg-[#FF3B30]/10 px-3.5 py-2.5 text-xs font-medium text-[#D70015]"
+                  className="rounded-xl border border-[#FF3B30]/25 bg-[#FF3B30]/10 px-3.5 py-2.5 text-xs font-medium text-[#D70015] dark:text-[#FF453A]"
                 >
                   {errorMsg}
                 </div>
@@ -258,86 +383,72 @@ function UnifiedAuthPage() {
               >
                 {submitting ? (
                   <>
-                    <Loader2 className="size-4 animate-spin" /> Signing in...
+                    <Loader2 className="size-4 animate-spin" /> {mode === "signin" ? "Signing in..." : "Creating account..."}
                   </>
                 ) : (
                   <>
-                    Sign in <ArrowRight className="size-4" strokeWidth={1.75} />
+                    {mode === "signin" ? "Sign in" : "Create account"} <ArrowRight className="size-4" strokeWidth={1.75} />
                   </>
                 )}
               </Button>
             </form>
 
-            <div className="mt-6 rounded-2xl bg-[#F5F5F7] p-3.5 text-xs text-[#6E6E73]">
-              <span className="font-semibold text-[#1D1D1F]">Customer?</span> No account is needed to upload and print documents.{" "}
-              <Link to="/print" className="font-semibold text-[#007AFF] hover:underline">
+            <div className="mt-6 rounded-2xl bg-[#F5F5F7] p-3.5 text-xs text-[#6E6E73] dark:bg-[#2C2C2E] dark:text-[#AEAEB2]">
+              <span className="font-semibold text-[#1D1D1F] dark:text-white">Customer?</span> No account is needed to upload and print documents.{" "}
+              <Link to="/print" className="font-semibold text-[#007AFF] hover:underline dark:text-[#0A84FF]">
                 Open Guest Print Kiosk →
               </Link>
             </div>
           </section>
 
-          {/* Right: 3 Demo Account Cards */}
-          <section className="space-y-3">
-            <div className="px-1">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">
-                Quick Demo Access
-              </p>
-              <h2 className="text-lg font-bold tracking-tight text-[#1D1D1F]">
-                Choose a Demo Account
-              </h2>
-            </div>
+          {/* Sandbox Demo Cards — Strictly Disabled in Production */}
+          {IS_DEMO_LOGIN_ENABLED && (
+            <section className="space-y-3">
+              <div className="px-1">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">
+                  Sandbox Demo Access (Dev Only)
+                </p>
+                <h2 className="text-lg font-bold tracking-tight">Choose a Demo Account</h2>
+              </div>
 
-            <div className="grid gap-3">
-              {DEMO_CARDS.map((card) => {
-                const Icon = card.icon;
-                return (
-                  <div
-                    key={card.key}
-                    className="flex flex-col justify-between gap-4 rounded-[20px] border border-[#E5E5EA] bg-white p-4 shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-all hover:border-[#D1D1D6] hover:shadow-[0_6px_20px_rgba(0,0,0,0.06)] sm:flex-row sm:items-center md:p-5"
-                  >
-                    <div className="flex items-start gap-3.5">
-                      <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#007AFF]/10 text-[#007AFF]">
-                        <Icon className="size-5" strokeWidth={1.75} />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <h3 className="text-[15px] font-semibold text-[#1D1D1F]">{card.title}</h3>
-                          <span className="rounded-full bg-[#F5F5F7] px-2 py-0.5 text-[10px] font-semibold text-[#6E6E73]">
-                            {ROLE_REDIRECT[card.key]}
-                          </span>
-                        </div>
-                        <p className="mt-0.5 text-xs text-[#6E6E73]">{card.subtitle}</p>
-                        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#6E6E73]">
-                          <span>
-                            Email:{" "}
-                            <code className="rounded-md bg-[#F5F5F7] px-1.5 py-0.5 font-mono font-medium text-[#1D1D1F]">
-                              {card.account.email}
-                            </code>
-                          </span>
-                          <span>
-                            Password:{" "}
-                            <code className="rounded-md bg-[#F5F5F7] px-1.5 py-0.5 font-mono font-medium text-[#1D1D1F]">
-                              {card.account.password}
-                            </code>
-                          </span>
+              <div className="grid gap-3">
+                {DEMO_CARDS.map((card) => {
+                  const Icon = card.icon;
+                  return (
+                    <div
+                      key={card.key}
+                      className="flex flex-col justify-between gap-4 rounded-[20px] border border-[#E5E5EA] bg-white p-4 shadow-[0_2px_10px_rgba(0,0,0,0.03)] dark:border-white/10 dark:bg-[#1C1C1E] sm:flex-row sm:items-center md:p-5"
+                    >
+                      <div className="flex items-start gap-3.5">
+                        <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#007AFF]/10 text-[#007AFF]">
+                          <Icon className="size-5" strokeWidth={1.75} />
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <h3 className="text-[15px] font-semibold">{card.title}</h3>
+                            <Badge variant="secondary" className="text-[10px] font-bold">
+                              {ROLE_REDIRECT[card.key]}
+                            </Badge>
+                          </div>
+                          <p className="mt-0.5 text-xs text-[#6E6E73] dark:text-[#8E8E93]">{card.subtitle}</p>
                         </div>
                       </div>
-                    </div>
 
-                    <Button
-                      type="button"
-                      size="sm"
-                      disabled={submitting}
-                      onClick={() => void handleUseDemo(card.key)}
-                      className="min-h-[40px] shrink-0 rounded-full bg-[#1D1D1F] px-4 text-xs font-semibold text-white hover:bg-[#3A3A3C]"
-                    >
-                      Use Demo
-                    </Button>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={submitting}
+                        onClick={() => void handleUseDemo(card.key)}
+                        className="min-h-[40px] shrink-0 rounded-full bg-[#1D1D1F] px-4 text-xs font-semibold text-white hover:bg-[#3A3A3C]"
+                      >
+                        Use Demo
+                      </Button>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
         </div>
       </div>
     </div>

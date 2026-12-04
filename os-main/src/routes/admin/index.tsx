@@ -3,7 +3,7 @@ import { BarChart3, IndianRupee, Printer, Store, TrendingUp } from "lucide-react
 import { motion } from "motion/react";
 
 import { AdminHeader, StatCard } from "@/components/shell/admin-shell";
-import { revenueSeries, useAdmin } from "@/lib/admin/store";
+import { useAdmin } from "@/lib/admin/store";
 import { planLabel, stateLabel } from "@/lib/admin/types";
 import { formatINR } from "@/lib/print/pricing";
 import { cn } from "@/lib/utils";
@@ -31,13 +31,11 @@ const stateStyles: Record<string, string> = {
 };
 
 function AdminOverview() {
-  const { shops, totals } = useAdmin();
-  const max = Math.max(...revenueSeries.map((p) => p.revenue));
-  const growth =
-    ((revenueSeries[revenueSeries.length - 1]!.revenue -
-      revenueSeries[revenueSeries.length - 2]!.revenue) /
-      revenueSeries[revenueSeries.length - 2]!.revenue) *
-    100;
+  const { shops, totals, monthlySeries } = useAdmin();
+  const max = Math.max(...monthlySeries.map((p) => p.revenue), 1);
+  const lastRev = monthlySeries[monthlySeries.length - 1]?.revenue ?? 0;
+  const prevRev = monthlySeries.length >= 2 ? (monthlySeries[monthlySeries.length - 2]?.revenue ?? 0) : 0;
+  const growth = prevRev > 0 ? ((lastRev - prevRev) / prevRev) * 100 : 0;
 
   const top = [...shops].sort((a, b) => b.revenueMonth - a.revenueMonth).slice(0, 4);
 
@@ -78,7 +76,7 @@ function AdminOverview() {
                 Network revenue
               </h2>
               <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums text-[#1D1D1F]">
-                {formatINR(revenueSeries[revenueSeries.length - 1]!.revenue)}
+                {formatINR(lastRev)}
               </p>
             </div>
             <span className="flex items-center gap-1 rounded-full bg-[#34C759]/12 px-3 py-1 text-xs font-semibold text-[#248A3D]">
@@ -87,7 +85,7 @@ function AdminOverview() {
           </div>
 
           <div className="mt-6 flex h-44 items-end gap-3">
-            {revenueSeries.map((point, i) => (
+            {monthlySeries.map((point, i) => (
               <div
                 key={point.month}
                 className="flex h-full flex-1 flex-col items-center justify-end gap-2"

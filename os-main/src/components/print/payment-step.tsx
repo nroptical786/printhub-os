@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Banknote, CreditCard, Smartphone, Wallet } from "lucide-react";
+import { toast } from "sonner";
 
 import { StepShell } from "@/components/print/step-shell";
 import { PriceCard } from "@/components/print/settings-step";
@@ -11,7 +12,7 @@ import { usePrintSession } from "@/lib/print/store";
 
 export function PaymentStep() {
   const { files, settings, shop, goTo, createReceipt } = usePrintSession();
-  const price = calculatePrice(files, settings);
+  const price = calculatePrice(files, settings, shop);
   const [confirmed, setConfirmed] = useState(false);
   const [sending, setSending] = useState(false);
 
@@ -30,7 +31,9 @@ export function PaymentStep() {
           onClick={async () => {
             setSending(true);
             try {
-              await createReceipt(price.total);
+              await createReceipt(price.total, { paymentMethod: "cash" });
+            } catch (err) {
+              toast.error(err instanceof Error ? err.message : "Could not submit job");
             } finally {
               setSending(false);
             }

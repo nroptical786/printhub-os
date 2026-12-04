@@ -3,7 +3,7 @@ import { FileText, IndianRupee, TrendingUp, Users } from "lucide-react";
 import { motion } from "motion/react";
 
 import { AdminHeader, StatCard } from "@/components/shell/admin-shell";
-import { revenueSeries, useAdmin } from "@/lib/admin/store";
+import { useAdmin } from "@/lib/admin/store";
 import { formatINR } from "@/lib/print/pricing";
 
 const title = "Network analytics — SkipPrint admin";
@@ -23,12 +23,12 @@ export const Route = createFileRoute("/admin/analytics")({
 });
 
 function AdminAnalytics() {
-  const { shops, totals } = useAdmin();
+  const { shops, totals, monthlySeries } = useAdmin();
 
-  const totalJobs = revenueSeries.reduce((n, p) => n + p.jobs, 0);
-  const totalRevenue = revenueSeries.reduce((n, p) => n + p.revenue, 0);
-  const revenuePerJob = totalRevenue / totalJobs;
-  const maxJobs = Math.max(...revenueSeries.map((p) => p.jobs));
+  const totalJobs = monthlySeries.reduce((n, p) => n + p.jobs, 0);
+  const totalRevenue = monthlySeries.reduce((n, p) => n + p.revenue, 0);
+  const revenuePerJob = totalJobs > 0 ? totalRevenue / totalJobs : 0;
+  const maxJobs = Math.max(...monthlySeries.map((p) => p.jobs), 1);
 
   const byCity = Object.entries(
     shops.reduce<Record<string, number>>((acc, shop) => {
@@ -64,7 +64,7 @@ function AdminAnalytics() {
           Job volume by month
         </h2>
         <div className="mt-5 space-y-3">
-          {revenueSeries.map((point, i) => (
+          {monthlySeries.map((point, i) => (
             <div key={point.month} className="flex items-center gap-3">
               <span className="w-10 text-xs font-semibold text-[#6E6E73]">{point.month}</span>
               <div className="h-7 flex-1 overflow-hidden rounded-full bg-[#F5F5F7]">

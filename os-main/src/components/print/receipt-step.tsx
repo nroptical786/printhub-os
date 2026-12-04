@@ -9,7 +9,7 @@ import { usePrintSession } from "@/lib/print/store";
 
 export function ReceiptStep() {
   const { receipt, shop, files, settings, goTo } = usePrintSession();
-  const price = calculatePrice(files, settings);
+  const price = calculatePrice(files, settings, shop);
 
   if (!receipt) {
     return (
@@ -36,11 +36,17 @@ export function ReceiptStep() {
 
   function downloadReceipt() {
     const body = [
-      "SKIPPRINT RECEIPT",
+      "SKIPPRINT TAX INVOICE / RECEIPT",
+      receipt?.invoiceNumber ? `Invoice: ${receipt.invoiceNumber}` : "",
       ...lines.map(([label, value]) => `${label}: ${value}`),
+      `Subtotal: ${formatINR(price.subtotal)}`,
+      `GST: ${formatINR(price.gst)}`,
       `Total: ${formatINR(issued.total)}`,
-      "Built by Ibrahim Labs",
-    ].join("\n");
+      "Payment Status: Pending Counter Cash Collection",
+      "SkipPrint · Built by Ibrahim Labs",
+    ]
+      .filter(Boolean)
+      .join("\n");
     const url = URL.createObjectURL(new Blob([body], { type: "text/plain" }));
     const anchor = document.createElement("a");
     anchor.href = url;

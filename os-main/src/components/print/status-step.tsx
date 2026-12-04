@@ -1,37 +1,55 @@
 import { useEffect } from "react";
 import { motion } from "motion/react";
-import { Check, Clock, Home, Printer } from "lucide-react";
+import { Check, Clock, Home, Printer, XCircle } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
 import { StepShell } from "@/components/print/step-shell";
 import { Button } from "@/components/ui/button";
+import { getApiBaseUrl } from "@/lib/api";
 import { usePrintSession } from "@/lib/print/store";
 import { cn } from "@/lib/utils";
 import type { JobStatus } from "@/lib/print/types";
 
 const timeline: { key: JobStatus; label: string; hint: string }[] = [
-  { key: "queued", label: "Queued", hint: "Waiting for the operator" },
-  { key: "accepted", label: "Accepted", hint: "Operator accepted your job" },
-  { key: "preparing", label: "Preparing", hint: "Setting up the printer" },
-  { key: "printing", label: "Printing", hint: "Your pages are printing" },
-  { key: "completed", label: "Completed", hint: "Ready for collection" },
+  { key: "received", label: "Received", hint: "Waiting for the shop operator" },
+  { key: "accepted", label: "Accepted", hint: "Operator accepted your order" },
+  { key: "printing", label: "Printing", hint: "Your pages are printing now" },
+  { key: "printed", label: "Printed", hint: "Pages printed, finalizing order" },
+  { key: "completed", label: "Completed", hint: "Ready for pickup at counter" },
 ];
 
 export function StatusStep() {
   const { status, setStatus, shop, receipt, resetSession } = usePrintSession();
-  const currentIndex = timeline.findIndex((t) => t.key === status);
+  const currentIndex = Math.max(0, timeline.findIndex((t) => t.key === status));
 
   useEffect(() => {
-    if (status === "completed") return;
-    const timer = window.setTimeout(() => {
-      const next = timeline[currentIndex + 1];
-      if (next) setStatus(next.key);
-    }, 4000);
-    return () => window.clearTimeout(timer);
-  }, [status, currentIndex, setStatus]);
+    if (!receipt?.token || !receipt.trackingSecret) return;
+    if (status === "completed" || status === "rejected") return;
 
-  const remaining = Math.max(0, (shop?.estimatedMinutes ?? 10) - currentIndex * 2);
+    const poll = async () => {
+      try {
+        const base = getApiBaseUrl();
+        const res = await fetch(
+          `${base}/api/public/jobs/track/${encodeURIComponent(receipt.token)}?secret=${encodeURIComponent(receipt.trackingSecret!)}`,
+        );
+        if (!res.ok) return;
+        const data = (await res.json()) as { ok?: boolean; job?: { status: JobStatus } };
+        if (data.ok && data.job?.status) {
+          setStatus(data.job.status);
+        }
+      } catch {
+        // ignore transient network errors during poll
+      }
+    };
+
+    void poll();
+    const timer = window.setInterval(() => void poll(), 4000);
+    return () => window.clearInterval(timer);
+  }, [receipt?.token, receipt?.trackingSecret, status, setStatus]);
+
+  const remaining = Math.max(0, (shop?.estimatedMinutes ?? 5) - currentIndex);
   const done = status === "completed";
+  const rejected = status === "rejected";
 
   return (
     <StepShell

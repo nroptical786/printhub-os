@@ -27,9 +27,13 @@ export function UploadStep() {
     if (tooBig.length) toast.error(`${tooBig.length} file(s) exceed the ${MAX_MB} MB limit.`);
     if (!valid.length) return;
     setBusy(true);
-    await addFiles(valid);
+    const res = await addFiles(valid);
     setBusy(false);
-    toast.success(`${valid.length} file(s) added`);
+    if (res.ok) {
+      toast.success(`${valid.length} file(s) uploaded`);
+    } else {
+      toast.error(res.error || "Upload failed. Please try again.");
+    }
   }
 
   const actions = [
